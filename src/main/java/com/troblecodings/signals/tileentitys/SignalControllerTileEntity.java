@@ -42,7 +42,6 @@ public class SignalControllerTileEntity extends SyncableTileEntity
 
     private BlockPos linkedSignalPosition = null;
     private Signal linkedSignal = null;
-    private int lastProfile = 0;
     private EnumMode lastState;
     private BlockPos linkedRSInput = null;
     private Byte profileRSInput = -1;
@@ -63,7 +62,6 @@ public class SignalControllerTileEntity extends SyncableTileEntity
     private static final String PROFILE = "profile";
     private static final String PROPERITES = "properties";
     private static final String ALLSTATES = "allstates";
-    private static final String LAST_PROFILE = "lastprofile";
     private static final String ENUM_MODE = "enummode";
     private static final String LINKED_RS_INPUT = "linkedrsinput";
     private static final String RS_INPUT_PROFILE = "rsinputprofile";
@@ -83,14 +81,6 @@ public class SignalControllerTileEntity extends SyncableTileEntity
         return lastState;
     }
 
-    public int getProfile() {
-        return lastProfile;
-    }
-
-    public void setProfile(final int profile) {
-        lastProfile = profile;
-    }
-
     public void removePropertyFromProfile(final Byte profile, final SEProperty property) {
         final Map<SEProperty, String> properties = allStates.get(profile);
         if (properties != null) {
@@ -108,6 +98,10 @@ public class SignalControllerTileEntity extends SyncableTileEntity
     public void updateRedstoneProfile(final Byte profile, final SEProperty property,
             final String value) {
         allStates.computeIfAbsent(profile, _u -> new HashMap<>()).put(property, value);
+    }
+
+    public void removeProfile(final Byte profile) {
+        allStates.remove(profile);
     }
 
     public void updateEnabledStates(final Direction direction, final EnumState state,
@@ -145,7 +139,6 @@ public class SignalControllerTileEntity extends SyncableTileEntity
             return;
         wrapper.putBlockPos(BLOCK_POS_ID, linkedSignalPosition);
         wrapper.putString(SIGNAL_NAME, linkedSignal.getSignalTypeName());
-        wrapper.putInteger(LAST_PROFILE, lastProfile);
         if (lastState != null) {
             wrapper.putInteger(ENUM_MODE, lastState.ordinal());
         }
@@ -184,7 +177,6 @@ public class SignalControllerTileEntity extends SyncableTileEntity
         linkedSignal = Signal.SIGNALS.get(wrapper.getString(SIGNAL_NAME));
         if (linkedSignalPosition == null || linkedSignal == null)
             return;
-        lastProfile = wrapper.getInteger(LAST_PROFILE);
         lastState = EnumMode.values()[wrapper.getInteger(ENUM_MODE)];
         for (final Direction direction : Direction.values()) {
             if (!wrapper.contains(direction.getName())) {

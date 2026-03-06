@@ -34,7 +34,6 @@ public class ContainerSignalController extends ContainerBase
 
     protected final Map<Integer, Map<SEProperty, String>> allRSStates = new HashMap<>();
     protected final Map<Direction, Map<EnumState, Integer>> enabledRSStates = new HashMap<>();
-    protected int lastProfile;
     protected EnumMode currentMode = EnumMode.MANUELL;
     protected BlockPos linkedRSInput = null;
     protected int linkedRSInputProfile = -1;
@@ -58,11 +57,10 @@ public class ContainerSignalController extends ContainerBase
         // TODO redo the SignalController
         if (info.pos == null)
             return;
-        controllerEntity = (SignalControllerTileEntity) info.world.getBlockEntity(getInfo().pos);
+        controllerEntity = (SignalControllerTileEntity) info.world.getBlockEntity(info.pos);
         linkedPos = controllerEntity.getLinkedPosition();
         if (linkedPos == null)
             return;
-        controllerEntity.validateData();
         currentSignal = controllerEntity.getLinkedSignal();
         final SignalStateInfo stateInfo = new SignalStateInfo(info.world, linkedPos, getSignal());
         final Map<SEProperty, String> properties = SignalStateHandler.getStates(stateInfo);
@@ -103,7 +101,6 @@ public class ContainerSignalController extends ContainerBase
         buffer.putMapWithCombinedValueConsumer(propertiesToSend,
                 NetworkBufferWrappers.getSEPropertyConsumer(getSignal()),
                 (buf, prop, value) -> buf.putByte((byte) prop.getParent().getIDFromValue(value)));
-        buffer.putByte((byte) controllerEntity.getProfile());
         buffer.putMap(allStatesToSend, WriteBuffer.BYTE_CONSUMER,
                 (buf, props) -> buf.putMapWithCombinedValueConsumer(props,
                         NetworkBufferWrappers.getSEPropertyConsumer(getSignal()),
@@ -121,7 +118,7 @@ public class ContainerSignalController extends ContainerBase
         if (controllerEntity.getProfileRSInput() != -1) {
             buffer.putByte(controllerEntity.getProfileRSInput());
         }
-        OpenSignalsMain.network.sendTo(info.player, buffer.build());
+        OpenSignalsMain.network.sendTo(info.player, buffer);
     }
 
     @Override
@@ -136,7 +133,6 @@ public class ContainerSignalController extends ContainerBase
                 NetworkBufferWrappers.getSEPropertyFunc(currentSignal),
                 (buf, prop) -> prop.getObjFromID(buffer.getByteToUnsignedInt())));
         propertiesList = currentSignal.getProperties();
-        lastProfile = buffer.getByteToUnsignedInt();
         allRSStates.clear();
         allRSStates.putAll(buffer.getMap(ReadBuffer.BYTE_TO_INT_FUNCTION,
                 (buf) -> buf.getMapWithCombinedValueFunc(
@@ -149,6 +145,10 @@ public class ContainerSignalController extends ContainerBase
         final boolean isInputConnected = buffer.getBoolean();
         if (isInputConnected) {
             linkedRSInput = buffer.getBlockPos();
+        }
+        final boolean isProfileInputenabled = buffer.getBoolean();
+        if (isProfileInputenabled) {
+            linkedRSInputProfile = buffer.getByteToUnsignedInt();
         }
         update();
     }
@@ -214,9 +214,16 @@ public class ContainerSignalController extends ContainerBase
             }
             case UNLINK_INPUT_POS: {
                 final BlockPos linkedInput = controllerEntity.getLinkedRSInput();
-                loadChunkAndGetTile(RedstoneIOTileEntity.class, (ServerWorld) info.world,
+                if (info.pos == null || linkedInput == null) {
+                    break;
+                }
+                loadChunkAndGetTile(RedstoneIOTileEntity.class, (ServerLevel) info.world,
                         linkedInput, (tile, _u) -> tile.unlinkController(info.pos));
                 controllerEntity.setLinkedRSInput(null);
+                break;
+            }
+            case SEND_RS_PROFILE_REMOVE: {
+                controllerEntity.removeProfile(buffer.getByte());
                 break;
             }
             default:
