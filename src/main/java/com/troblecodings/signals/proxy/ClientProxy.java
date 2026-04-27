@@ -3,12 +3,14 @@ package com.troblecodings.signals.proxy;
 import com.troblecodings.signals.OpenSignalsMain;
 import com.troblecodings.signals.blocks.BasicBlock;
 import com.troblecodings.signals.blocks.Monitor;
+import com.troblecodings.signals.blocks.MonitorTEBlock;
 import com.troblecodings.signals.blocks.PathwayRequester;
 import com.troblecodings.signals.blocks.RedstoneIO;
 import com.troblecodings.signals.blocks.Signal;
 import com.troblecodings.signals.blocks.SignalBox;
 import com.troblecodings.signals.blocks.SignalController;
 import com.troblecodings.signals.blocks.TrainNumberBlock;
+import com.troblecodings.signals.guis.GuiMonitor;
 import com.troblecodings.signals.guis.GuiMonitorSelection;
 import com.troblecodings.signals.guis.GuiPathwayRequester;
 import com.troblecodings.signals.guis.GuiPlacementtool;
@@ -25,6 +27,8 @@ import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.items.Placementtool;
 import com.troblecodings.signals.models.CustomModelLoader;
 import com.troblecodings.signals.signalbridge.SignalBridgeBasicBlock;
+import com.troblecodings.signals.tileentitys.MonitorSpecialRenderer;
+import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 import com.troblecodings.signals.tileentitys.SignalSpecialRenderer;
 import com.troblecodings.signals.tileentitys.SignalTileEntity;
 
@@ -51,6 +55,7 @@ public class ClientProxy extends CommonProxy {
         OpenSignalsMain.handler.addGui(TrainNumberBlock.class, GuiTrainNumber::new);
         OpenSignalsMain.handler.addGui(SignalBridgeBasicBlock.class, GuiSignalBridge::new);
         OpenSignalsMain.handler.addGui(Monitor.class, GuiMonitorSelection::new);
+        OpenSignalsMain.handler.addGui(MonitorTEBlock.class, GuiMonitor::new);
 
         UISignalBoxProfile.loadSignalBoxUIProfiles();
     }
@@ -59,8 +64,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preinit(final FMLCommonSetupEvent event) {
         super.preinit(event);
-        TileEntityRendererDispatcher.instance.setSpecialRendererInternal(
-                (TileEntityType<SignalTileEntity>) BasicBlock.BLOCK_ENTITYS.get(Signal.SUPPLIER),
-                new SignalSpecialRenderer(TileEntityRendererDispatcher.instance));
+
+        BlockEntityRenderers.register(
+                (BlockEntityType<SignalTileEntity>) BasicBlock.BLOCK_ENTITYS.get(Signal.SUPPLIER),
+                SignalSpecialRenderer::new);
+        BlockEntityRenderers.register((BlockEntityType<MonitorTileEntity>) BasicBlock.BLOCK_ENTITYS
+                .get(MonitorTEBlock.SUPPLIER), MonitorSpecialRenderer::new);
     }
 }
