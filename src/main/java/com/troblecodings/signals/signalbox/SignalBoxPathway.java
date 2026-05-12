@@ -182,7 +182,7 @@ public class SignalBoxPathway implements IChunkLoadable {
         if (isExecutingSignalSet || tile == null)
             return;
         isExecutingSignalSet = true;
-        final World world = tile.getLevel();
+        final Level world = tile.getLevel();
         final StateInfo identifier = new StateInfo(world, tile.getBlockPos());
         final MainSignalIdentifier startSignal = data.getStartSignal();
         if (startSignal != null) {
@@ -443,7 +443,7 @@ public class SignalBoxPathway implements IChunkLoadable {
     }
 
     private boolean isPowerd(final BlockPos pos) {
-        final World world = tile.getLevel();
+        final Level world = tile.getLevel();
         if (world == null)
             return false;
         final BlockState state = world.getBlockState(pos);

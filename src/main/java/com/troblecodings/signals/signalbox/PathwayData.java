@@ -233,6 +233,7 @@ public class PathwayData {
                     if (pw == null)
                         return;
                     pw.directResetOfProtectionWay();
+                    grid.tryNextPathways();
                 }));
             }).start();
             return true;
@@ -365,10 +366,10 @@ public class PathwayData {
                     grid.getNode(firstPos.getPoint()).getOption(firstPos.getModeSet()).orElse(null);
             final List<ModeIdentifier> posIdents = getPreSignalData(entry, grid);
             this.preSignals = ImmutableList.copyOf(posIdents.stream().map(ident -> {
-                final PathOptionEntry vpEntry = grid.getNode(ident.point).getOption(ident.mode)
-                        .orElse(new PathOptionEntry());
-                return new OtherSignalIdentifier(ident.point, ident.mode,
-                        vpEntry.getEntry(PathEntryType.SIGNAL).orElseGet(() -> null),
+                final PathOptionEntry vpEntry =
+                        grid.getNode(ident.getPoint()).getOption(ident.getModeSet())
+                                .orElse(SignalBoxFactory.getFactory().getEntry());
+                return new OtherSignalIdentifier(ident.getPoint(), ident.getModeSet(), ident.pos,
                         vpEntry.getEntry(PathEntryType.SIGNAL_REPEATER).orElse(false),
                         EnumGuiMode.VP, grid);
             }).filter(ident -> ident.pos != null).collect(Collectors.toList()));

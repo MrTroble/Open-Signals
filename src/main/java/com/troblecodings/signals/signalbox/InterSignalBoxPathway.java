@@ -146,8 +146,8 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
                         SignalBoxHandler.getSignal(new StateInfo(pathwayToBlock.tile.getLevel(),
                                 pathwayToBlock.tile.getBlockPos()), otherLastSignal.pos);
                 if (nextSignal != null) {
-                    lastSignalInfo =
-                            new SignalStateInfo(tile.getLevel(), otherLastSignal.pos, nextSignal);
+                    lastSignalInfo = new SignalStateInfo(tile.getLevel(), otherLastSignal.pos,
+                            nextSignal);
                 }
             }
         }

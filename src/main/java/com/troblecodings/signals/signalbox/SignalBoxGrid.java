@@ -27,8 +27,9 @@ import com.troblecodings.signals.enums.EnumPathUsage;
 import com.troblecodings.signals.enums.PathType;
 import com.troblecodings.signals.enums.PathwayRequestResult;
 import com.troblecodings.signals.enums.PathwayRequestResult.PathwayRequestMode;
-import com.troblecodings.signals.enums.SignalBoxNetwork;
-import com.troblecodings.signals.guis.UISignalBoxProfile;
+import com.troblecodings.signals.guis.ContainerSignalBox;
+import com.troblecodings.signals.handler.SignalBoxHandler;
+import com.troblecodings.signals.network.SignalBoxNetworkHandler;
 import com.troblecodings.signals.signalbox.debug.SignalBoxFactory;
 import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.signalbox.entrys.PathOptionEntry;
@@ -259,7 +260,7 @@ public class SignalBoxGrid implements INetworkSaveable, ISaveable {
 
     private boolean executingTryNextPWs = false;
 
-    private void tryNextPathways() {
+    protected void tryNextPathways() {
         if (executingTryNextPWs)
             return;
         executingTryNextPWs = true;

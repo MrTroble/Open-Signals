@@ -29,6 +29,8 @@ import com.troblecodings.guilib.ecs.entitys.render.UITexture;
 import com.troblecodings.guilib.ecs.entitys.render.UIToolTip;
 import com.troblecodings.guilib.ecs.entitys.transform.UIRotate;
 import com.troblecodings.guilib.ecs.entitys.transform.UIScale;
+import com.troblecodings.signals.OpenSignalsMain;
+import com.troblecodings.signals.core.ModeIdentifier;
 import com.troblecodings.signals.core.StateInfo;
 import com.troblecodings.signals.core.SubsidiaryHolder;
 import com.troblecodings.signals.core.SubsidiaryState;
@@ -51,6 +53,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
 public class SidePanel {
+
+    public static final ResourceLocation COUNTER_TEXTURE =
+            new ResourceLocation(OpenSignalsMain.MODID, "gui/textures/counter.png");
+    public static final ResourceLocation REDSTONE =
+            new ResourceLocation(OpenSignalsMain.MODID, "gui/textures/redstone.png");
+    public static final ResourceLocation SAVE =
+            new ResourceLocation(OpenSignalsMain.MODID, "gui/textures/save.png");
+    public static final ResourceLocation EMERGENCY =
+            new ResourceLocation(OpenSignalsMain.MODID, "gui/textures/emergency.png");
 
     private boolean showHelpPage = true;
     private final UIEntity helpPage = new UIEntity();
@@ -370,7 +381,6 @@ public class SidePanel {
             if (guiModes.contains(EnumGuiMode.HP)) {
                 final UIEntity entity =
                         GuiElements.createBoolElement(BoolIntegerables.of("auto_pathway"), e -> {
-                            gui.setAutoPoint(node.getPoint(), (byte) e);
                             node.setAutoPoint(e == 1 ? true : false);
                         }, node.isAutoPoint() ? 1 : 0);
                 entity.setScale(0.95f);
@@ -625,7 +635,8 @@ public class SidePanel {
                             lowerEntity.add(GuiElements.createSpacerH(7));
                             final UIEntity save =
                                     GuiElements.createButton(I18Wrapper.format("btn.save"), e1 -> {
-                                        gui.sendTrainNumber(node.getPoint(), input.getText());
+                                        gui.network.updateTrainNumber(node.getPoint(),
+                                                new TrainNumber(input.getText()));
                                         input.setText("");
                                         gui.pop();
                                     });
