@@ -121,11 +121,6 @@ public class SignalTileEntity extends SyncableTileEntity implements NamableWrapp
     }
 
     @Override
-    public @Nonnull IModelData getModelData() {
-        return new ModelInfoWrapper(properties);
-    }
-
-    @Override
     public void onLoad() {
         if (!level.isClientSide) {
             SignalStateHandler.addListener(new SignalStateInfo(level, worldPosition, getSignal()),

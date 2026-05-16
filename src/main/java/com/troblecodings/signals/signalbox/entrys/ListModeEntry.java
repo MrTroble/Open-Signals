@@ -50,11 +50,11 @@ public class ListModeEntry extends IPathEntry<List<ModeIdentifier>> {
     }
 
     @Override
-    public List<ModeIdentifier> getDefaultValue() {
+    public List<PosIdentifier> getDefaultValue() {
         return new ArrayList<>();
     }
 
-    public void add(final ModeIdentifier pos) {
+    public void add(final PosIdentifier pos) {
         list.add(pos);
     }
 

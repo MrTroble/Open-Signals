@@ -45,6 +45,7 @@ import com.troblecodings.signals.signalbox.MainSignalIdentifier.SignalState;
 import com.troblecodings.signals.signalbox.ModeSet;
 import com.troblecodings.signals.signalbox.Point;
 import com.troblecodings.signals.signalbox.SignalBoxNode;
+import com.troblecodings.signals.signalbox.SignalBoxUtil;
 import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.signalbox.entrys.PathOptionEntry;
 
@@ -158,8 +159,7 @@ public class SidePanel {
         iconId = SignalBoxSymbols.EMERGENCY.ordinal();
         emergencyEntity.setHeight(20);
         emergencyEntity.setWidth(20);
-        emergencyEntity.add(new UITexture(icons.getResourceLocation(), icons.getX(iconId), 0,
-                icons.getMX(iconId), 1));
+        emergencyEntity.add(new UITexture(EMERGENCY));
         emergencyEntity.add(new UIClickable(e -> gui.network.sendResetAllSignals()));
         emergencyEntity.add(new UIToolTip(I18Wrapper.format("info.usage.emergency.desc")));
         list.add(emergencyEntity);
@@ -591,12 +591,8 @@ public class SidePanel {
                                                         }
                                                         gui.rendering.setColor(node.getPoint(),
                                                                 mode,
-                                                                !turnOff ? gui.profile
-                                                                        .getOperationModeSettings()
-                                                                        .getOutputColor()
-                                                                        : gui.profile
-                                                                                .getOperationModeSettings()
-                                                                                .getFreeColor());
+                                                                !turnOff ? GuiSignalBox.OUTPUT_COLOR
+                                                                        : SignalBoxUtil.FREE_COLOR);
                                                     }));
                                         }
                                         gui.pop();
@@ -834,8 +830,8 @@ public class SidePanel {
                             outputStatus.setText(I18Wrapper.format("info.usage.rs.true"));
                             iconsId = SignalBoxSymbols.REDSTONE_ON.ordinal();
                         }
-                        textureEntity.add(new UITexture(icons.getResourceLocation(),
-                                icons.getX(iconsId), 0, icons.getMX(iconsId), 1));
+                        gui.rendering.setColor(currentNode.getPoint(), mode,
+                                !turnOff ? GuiSignalBox.OUTPUT_COLOR : SignalBoxUtil.FREE_COLOR);
                     }));
                     gui.push(GuiElements.createScreen(entity -> entity.add(info)));
                 });
