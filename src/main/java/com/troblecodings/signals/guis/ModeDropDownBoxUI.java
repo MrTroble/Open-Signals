@@ -186,44 +186,47 @@ public class ModeDropDownBoxUI {
                             screen.add(GuiElements.createButton(I18Wrapper.format("btn.return"),
                                     e1 -> gui.pop()));
 
-                            final BoxEntity boxEntity = UISignalBoxRendering.createSignalBoxEntity(
-                                    grid, false, (rendering, point, mouseKey) -> {
-                                        final SignalBoxNode node = grid.getNodeChecked(point)
-                                                .orElseGet(() -> new SignalBoxNode(gui.network));
-                                        if (mouseKey != MouseEvent.LEFT_MOUSE || node.isEmpty())
-                                            return;
-                                        final AtomicReference<PosIdentifier> vp =
-                                                new AtomicReference<>();
-                                        node.getModes().forEach((nodeMode, entry) -> {
-                                            if (!(nodeMode.mode.equals(EnumGuiMode.VP)
-                                                    || nodeMode.mode.equals(EnumGuiMode.ZS3)))
-                                                return;
-                                            final BlockPos linkedSignal = entry
-                                                    .getEntry(PathEntryType.SIGNAL).orElse(null);
-                                            if (linkedSignal == null)
-                                                return;
-                                            vp.set(new PosIdentifier(point, nodeMode,
-                                                    linkedSignal));
-                                        });
-                                        final PosIdentifier ident = vp.get();
-                                        if (ident == null)
-                                            return;
-                                        if (preSignalsList.contains(ident)) {
-                                            preSignalsList.remove(ident);
-                                            rendering.removeColoredPoint(
-                                                    GuiSignalBox.SELECTION_COLOR, point);
-                                        } else {
-                                            preSignalsList.add(ident);
-                                            rendering.addColoredPoint(GuiSignalBox.SELECTION_COLOR,
-                                                    point);
-                                        }
-                                        if (preSignalsList.isEmpty()) {
-                                            option.removeEntry(PathEntryType.PRESIGNALS);
-                                        } else {
-                                            option.setEntry(PathEntryType.PRESIGNALS,
-                                                    preSignalsList);
-                                        }
-                                    });
+                            final BoxEntity boxEntity =
+                                    UISignalBoxRendering.createSignalBoxEntity(grid, gui.profile,
+                                            gui.profile.getOperationModeSettings().borderSettings,
+                                            (rendering, point, mouseKey) -> {
+                                                final SignalBoxNode node =
+                                                        grid.getNodeChecked(point)
+                                                                .orElseGet(() -> new SignalBoxNode(
+                                                                        gui.container.network));
+                                                if (mouseKey != MouseEvent.LEFT_MOUSE
+                                                        || node.isEmpty())
+                                                    return;
+                                                final AtomicReference<ModeIdentifier> vp =
+                                                        new AtomicReference<>();
+                                                node.getModes().forEach((nodeMode, entry) -> {
+                                                    if (!(nodeMode.mode.equals(EnumGuiMode.VP)
+                                                            || nodeMode.mode
+                                                                    .equals(EnumGuiMode.ZS3)))
+                                                        return;
+                                                    vp.set(new ModeIdentifier(point, nodeMode));
+                                                });
+                                                final ModeIdentifier ident = vp.get();
+                                                if (ident == null)
+                                                    return;
+                                                if (preSignalsList.contains(ident)) {
+                                                    preSignalsList.remove(ident);
+                                                    rendering.removeColoredPoint(
+                                                            settings.getUserSelectionColor(),
+                                                            point);
+                                                } else {
+                                                    preSignalsList.add(ident);
+                                                    rendering.addColoredPoint(
+                                                            settings.getUserSelectionColor(),
+                                                            point);
+                                                }
+                                                if (preSignalsList.isEmpty()) {
+                                                    option.removeEntry(PathEntryType.PRESIGNALS);
+                                                } else {
+                                                    option.setEntry(PathEntryType.PRESIGNALS,
+                                                            preSignalsList);
+                                                }
+                                            });
                             preSignalsList.forEach(ident -> {
                                 boxEntity.rendering.addColoredPoint(
                                         settings.getUserSelectionColor(), ident.point);
