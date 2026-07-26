@@ -1,5 +1,6 @@
 plugins {
     id 'net.minecraftforge.gradle' version '6.0.+'
+    id 'com.gradleup.shadow' version '9.2.0+'
     id 'eclipse'
     id 'net.darkhax.curseforgegradle' version '1.3.+'
     id 'com.modrinth.minotaur' version '2.+'
@@ -76,8 +77,12 @@ jar {
     }
 }
 
-tasks.named('jar') {
-    finalizedBy 'reobfJar'
+reobf {
+    shadowJar {}
+}
+
+tasks.named("build") {
+    dependsOn("reobfShadowJar")
 }
 
 tasks.register("publishCurseforge", net.darkhax.curseforgegradle.TaskPublishCurseForge) {
@@ -85,7 +90,7 @@ tasks.register("publishCurseforge", net.darkhax.curseforgegradle.TaskPublishCurs
     if (key == null)
         key = 'dev'
     apiToken = key
-    def mainFile = upload(project.curseforge_project_id, jar)
+    def mainFile = upload(project.curseforge_project_id, reobfShadowJar)
     mainFile.changelog = file("changelog.md").text
     mainFile.changelogType = 'markdown'
     mainFile.releaseType = 'release'
@@ -102,7 +107,7 @@ modrinth {
     versionNumber = project.version
     versionName = "${project.mod_name} ${project.version}"
 
-    uploadFile = jar
+    uploadFile = reobfShadowJar
 
     gameVersions = [project.minecraft_version]
     loaders = [project.loader]
