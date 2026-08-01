@@ -269,7 +269,7 @@
                     "destY": 0
                 },
                 {
-                     "predicate": "with(SEMATYPE.DIST) && with(SEMAVR.VR1)",
+                    "predicate": "with(SEMATYPE.DIST) && with(SEMAVR.VR1)",
                     "mode": "TRANSLATION",
                     "animationSpeed": 0.75,
                     "destY": 0.25
