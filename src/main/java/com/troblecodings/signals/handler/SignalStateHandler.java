@@ -13,9 +13,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -60,8 +62,7 @@ public final class SignalStateHandler implements INetworkSync {
     }
 
     private static ExecutorService writeService = Executors.newFixedThreadPool(5);
-    private static final ThreadPoolExecutor THREAD_SERVICE =
-            (ThreadPoolExecutor) Executors.newCachedThreadPool();
+    private static final ThreadPoolExecutor THREAD_SERVICE = createExecutor();
     private static final Map<SignalStateInfo, Map<SEProperty, String>> CURRENTLY_LOADED_STATES =
             new HashMap<>();
     private static final Map<World, SignalStateFileV2> ALL_LEVEL_FILES = new HashMap<>();
@@ -79,6 +80,21 @@ public final class SignalStateHandler implements INetworkSync {
 
     public static void registerToNetworkChannel(final Object object) {
         channel.register(object);
+    }
+
+    public static ThreadPoolExecutor createExecutor() {
+        final int threads = Math.max(2, Runtime.getRuntime().availableProcessors() / 2);
+        final AtomicInteger counter = new AtomicInteger();
+
+        final ThreadPoolExecutor executor = new ThreadPoolExecutor(threads, threads, 30L,
+                TimeUnit.SECONDS, new LinkedBlockingQueue<>(), r -> {
+                    final Thread t =
+                            new Thread(r, "OpenSignals-Worker-" + counter.incrementAndGet());
+                    t.setDaemon(true);
+                    return t;
+                });
+        executor.allowCoreThreadTimeOut(true);
+        return executor;
     }
 
     public static void onServerStop(final FMLServerStoppingEvent event) {

@@ -56,8 +56,7 @@ import net.minecraftforge.fml.common.network.internal.FMLProxyPacket;
 public final class NameHandler implements INetworkSync {
 
     private static ExecutorService writeService = Executors.newFixedThreadPool(5);
-    private static final ThreadPoolExecutor THREAD_SERVICE =
-            (ThreadPoolExecutor) Executors.newCachedThreadPool();
+    private static final ThreadPoolExecutor THREAD_SERVICE = SignalStateHandler.createExecutor();
     private static final Map<StateInfo, String> ALL_NAMES = new HashMap<>();
     private static final Map<World, NameHandlerFileV2> ALL_LEVEL_FILES = new HashMap<>();
     private static final Map<StateInfo, List<NameStateListener>> TASKS_WHEN_LOAD = new HashMap<>();
