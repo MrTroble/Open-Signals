@@ -6,10 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -121,10 +121,7 @@ public final class SignalStateHandler implements INetworkSync {
             CURRENTLY_LOADED_STATES.put(info, ImmutableMap.copyOf(states));
         }
         updateListeners(info, states, ChangedState.ADDED_TO_FILE);
-        System.out.println("Calling ThreadService in SignalStateHandler! Count: "
-                + THREAD_SERVICE.getPoolSize());
         THREAD_SERVICE.execute(() -> {
-            final long start = Calendar.getInstance().getTimeInMillis();
             final List<LoadHolder<?>> list = new ArrayList<>();
             list.add(new LoadHolder<>(creator));
             synchronized (SIGNAL_COUNTER) {
@@ -132,54 +129,51 @@ public final class SignalStateHandler implements INetworkSync {
             }
             sendToAll(info, states, ChangedState.UPDATED);
             createToFile(info, states);
-            final long end = Calendar.getInstance().getTimeInMillis();
-            System.out.println("Took " + (end - start) + "s to execute in createStates!");
         });
     }
 
     public static boolean isSignalLoaded(final SignalStateInfo info) {
         if (!info.isValid() || info.worldNullOrClientSide())
             return false;
-        return CURRENTLY_LOADED_STATES.containsKey(info);
+        synchronized (CURRENTLY_LOADED_STATES) {
+            return CURRENTLY_LOADED_STATES.containsKey(info);
+        }
     }
 
     public static void runTaskWhenSignalLoaded(final SignalStateInfo info,
             final SignalStateListener listener) {
         if (!info.isValid() || info.worldNullOrClientSide())
             return;
-        if (isSignalLoaded(info)) {
-            final Map<SEProperty, String> properties;
+        final Map<SEProperty, String> properties;
+        synchronized (TASKS_WHEN_LOAD) {
             synchronized (CURRENTLY_LOADED_STATES) {
                 properties = CURRENTLY_LOADED_STATES.get(info);
             }
-            listener.update(info, properties, ChangedState.UPDATED);
-        } else {
-            synchronized (TASKS_WHEN_LOAD) {
+            if (properties == null) {
                 final List<SignalStateListener> list =
                         TASKS_WHEN_LOAD.computeIfAbsent(info, _u -> new ArrayList<>());
                 if (!list.contains(listener)) {
                     list.add(listener);
                 }
+                return;
             }
         }
+        listener.update(info, properties, ChangedState.UPDATED);
     }
 
     public static void addListener(final SignalStateInfo info, final SignalStateListener listener) {
         if (!info.isValid() || info.worldNullOrClientSide())
             return;
         if (listener == null) {
-            OpenSignalsMain.getLogger().error(
-                    "Tried to add a SignalStateListener which is null for " + info + "! Log:");
-            for (final StackTraceElement e : Thread.currentThread().getStackTrace()) {
-                System.out.println("        " + e);
-            }
+            OpenSignalsMain.getLogger()
+                    .error("Tried to add a SignalStateListener which is null for " + info + "!");
             return;
         }
         synchronized (ALL_LISTENERS) {
             final List<SignalStateListener> listeners =
                     ALL_LISTENERS.computeIfAbsent(info, _u -> new ArrayList<>());
             if (!listeners.contains(listener)) {
-                listeners.add(listener);
+                listeners.add(Objects.requireNonNull(listener));
             }
         }
     }
@@ -191,12 +185,10 @@ public final class SignalStateHandler implements INetworkSync {
         final List<SignalStateListener> listeners;
         synchronized (ALL_LISTENERS) {
             listeners = ALL_LISTENERS.get(info);
-        }
-        if (listeners == null)
-            return;
-        listeners.remove(listener);
-        if (listeners.isEmpty()) {
-            synchronized (ALL_LISTENERS) {
+            if (listeners == null)
+                return;
+            listeners.remove(listener);
+            if (listeners.isEmpty()) {
                 ALL_LISTENERS.remove(info);
             }
         }
@@ -208,13 +200,6 @@ public final class SignalStateHandler implements INetworkSync {
             return;
         final List<SignalStateListener> listeners;
         synchronized (ALL_LISTENERS) {
-            final List<SignalStateListener> l = ALL_LISTENERS.getOrDefault(info, new ArrayList<>());
-            for (final SignalStateListener li : l) {
-                if (li == null) {
-                    System.out.println(
-                            "A Listener for " + info + " is null! This shouldn't be the case!");
-                }
-            }
             listeners = ImmutableList.copyOf(ALL_LISTENERS.getOrDefault(info, new ArrayList<>()));
         }
         if (listeners.isEmpty())
@@ -307,18 +292,13 @@ public final class SignalStateHandler implements INetworkSync {
             }
         }
         updateListeners(info, changedProperties, ChangedState.UPDATED);
-        System.out.println("Calling ThreadService in SignalStateHandler! Count: "
-                + THREAD_SERVICE.getPoolSize());
         THREAD_SERVICE.execute(() -> {
-            final long start = Calendar.getInstance().getTimeInMillis();
             sendToAll(info, changedProperties, ChangedState.UPDATED);
             info.world.getMinecraftServer()
                     .addScheduledTask(() -> info.signal.getUpdate(info.world, info.pos));
             if (!contains.get()) {
                 createToFile(info, changedProperties);
             }
-            final long end = Calendar.getInstance().getTimeInMillis();
-            System.out.println("Took " + (end - start) + "s to execute in setStates!");
         });
         info.world.getMinecraftServer().addScheduledTask(
                 () -> info.world.notifyNeighborsOfStateChange(info.pos, info.signal, true));
@@ -595,10 +575,7 @@ public final class SignalStateHandler implements INetworkSync {
             final @Nullable EntityPlayer player) {
         if (signals == null || signals.isEmpty())
             return;
-        System.out.println("Calling ThreadService in SignalStateHandler! Count: "
-                + THREAD_SERVICE.getPoolSize());
         THREAD_SERVICE.execute(() -> {
-            final long start = Calendar.getInstance().getTimeInMillis();
             signals.forEach(info -> {
                 boolean isLoaded = false;
                 synchronized (SIGNAL_COUNTER) {
@@ -627,12 +604,13 @@ public final class SignalStateHandler implements INetworkSync {
                     tasks = TASKS_WHEN_LOAD.remove(info.info);
                 }
                 if (tasks != null) {
-                    tasks.forEach(listener -> listener.update(info.info, properties,
-                            ChangedState.ADDED_TO_CACHE));
+                    if (tasks != null) {
+                        info.info.world.getMinecraftServer().addScheduledTask(
+                                () -> tasks.forEach(listener -> listener.update(info.info,
+                                        properties, ChangedState.ADDED_TO_CACHE)));
+                    }
                 }
             });
-            final long end = Calendar.getInstance().getTimeInMillis();
-            System.out.println("Took " + (end - start) + "s to execute in loadSignals!");
         });
     }
 

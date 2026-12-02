@@ -94,8 +94,6 @@ public final class NameHandler implements INetworkSync {
             final EntityPlayer creator) {
         if (info.world.isRemote || name == null)
             return;
-        System.out.println(
-                "Calling ThreadService in NameHandler! Count: " + THREAD_SERVICE.getPoolSize());
         THREAD_SERVICE.execute(() -> {
             setNameForNonSignal(info, name);
             final List<LoadHolder<?>> list = new ArrayList<>();
@@ -121,8 +119,6 @@ public final class NameHandler implements INetworkSync {
     public static void setNameForNonSignal(final StateInfo info, final String name) {
         if (info.world.isRemote || name == null)
             return;
-        System.out.println(
-                "Calling ThreadService in NameHandler! Count: " + THREAD_SERVICE.getPoolSize());
         THREAD_SERVICE.execute(() -> {
             synchronized (ALL_NAMES) {
                 ALL_NAMES.put(info, name);
@@ -347,8 +343,6 @@ public final class NameHandler implements INetworkSync {
             final @Nullable EntityPlayer player) {
         if (infos == null || infos.isEmpty())
             return;
-        System.out.println(
-                "Calling ThreadService in NameHandler! Count: " + THREAD_SERVICE.getPoolSize());
         THREAD_SERVICE.execute(() -> {
             infos.forEach(info -> {
                 boolean isLoaded = false;
