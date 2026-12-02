@@ -208,7 +208,7 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
                         otherGrid.getPathwayByLastPoint(pathwayToReset.getLastPoint());
                 if (pw == null)
                     return;
-                if (manuellReset) {
+                if (!manuellReset) {
                     otherGrid.resetPathway(pw.getFirstPoint());
                 } else {
                     pw.resetAllSignals();
