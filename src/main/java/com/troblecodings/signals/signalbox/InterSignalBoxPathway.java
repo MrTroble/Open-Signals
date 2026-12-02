@@ -202,14 +202,19 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
     @Override
     public void resetPathway(final Point point, final boolean manuellReset) {
         super.resetPathway(point, manuellReset);
-        if (!manuellReset && data.totalPathwayReset(point) && pathwayToReset != null) {
+        if (data.totalPathwayReset(point) && pathwayToReset != null) {
             pathwayToReset.loadTileAndExecute(tile -> {
                 final SignalBoxGrid otherGrid = tile.getSignalBoxGrid();
                 final SignalBoxPathway pw =
                         otherGrid.getPathwayByLastPoint(pathwayToReset.getLastPoint());
                 if (pw == null)
                     return;
-                otherGrid.resetPathway(pw.getFirstPoint());
+                if (manuellReset) {
+                    otherGrid.resetPathway(pw.getFirstPoint());
+                } else {
+                    pw.resetAllSignals();
+                    pw.updatePrevious();
+                }
             });
         }
     }
