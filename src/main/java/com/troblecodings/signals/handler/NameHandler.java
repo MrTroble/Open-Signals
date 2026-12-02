@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 import javax.annotation.Nullable;
@@ -55,7 +56,7 @@ import net.minecraftforge.fml.common.network.internal.FMLProxyPacket;
 public final class NameHandler implements INetworkSync {
 
     private static ExecutorService writeService = Executors.newFixedThreadPool(5);
-    private static final ExecutorService THREAD_SERVICE = Executors.newCachedThreadPool();
+    private static final ThreadPoolExecutor THREAD_SERVICE = SignalStateHandler.createExecutor();
     private static final Map<StateInfo, String> ALL_NAMES = new HashMap<>();
     private static final Map<World, NameHandlerFileV2> ALL_LEVEL_FILES = new HashMap<>();
     private static final Map<StateInfo, List<NameStateListener>> TASKS_WHEN_LOAD = new HashMap<>();
@@ -157,7 +158,7 @@ public final class NameHandler implements INetworkSync {
 
     public static void runTaskWhenNameLoaded(final StateInfo info,
             final NameStateListener listener) {
-        if (!info.isValid() || info.worldNullOrClientSide())
+        if (!info.isValid() || info.isWorldNullOrClientSide())
             return;
         if (isNameLoaded(info)) {
             final String name;
