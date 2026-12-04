@@ -1,13 +1,12 @@
 package com.troblecodings.signals.signalbox.debug;
 
-import java.nio.ByteBuffer;
-
 import com.troblecodings.core.ReadBuffer;
 import com.troblecodings.core.WriteBuffer;
 import com.troblecodings.signals.core.ModeIdentifier;
 import com.troblecodings.signals.core.StateInfo;
 import com.troblecodings.signals.handler.SignalBoxHandler;
 import com.troblecodings.signals.network.SignalBoxNetworkHandler;
+import com.troblecodings.signals.network.SignalBoxNetworkReader;
 import com.troblecodings.signals.signalbox.ModeSet;
 import com.troblecodings.signals.signalbox.Point;
 import com.troblecodings.signals.signalbox.SignalBoxGrid;
@@ -17,30 +16,18 @@ import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.signalbox.entrys.PathOptionEntry;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
 
-public class DebugNetworkHandler extends SignalBoxNetworkHandler {
-
-    private final SignalBoxGrid grid;
+public class DebugNetworkHandler extends SignalBoxNetworkHandler implements SignalBoxNetworkReader {
 
     public DebugNetworkHandler(final SignalBoxGrid grid) {
-        this.grid = grid;
-    }
-
-    @Override
-    protected boolean containerConnected() {
-        return true;
-    }
-
-    @Override
-    protected SignalBoxGrid getGrid() {
-        return grid;
+        super(grid);
     }
 
     @Override
     protected void sendBuffer(final WriteBuffer buffer) {
-        desirializeBuffer(new ReadBuffer(Unpooled
-                .copiedBuffer((ByteBuffer) buffer.getBuildedBuffer().position(0)).nioBuffer()));
+        desirializeBuffer(new ReadBuffer(
+                Unpooled.copiedBuffer(buffer.getBuildedBuffer().position(0)).nioBuffer()));
     }
 
     @Override
@@ -75,8 +62,7 @@ public class DebugNetworkHandler extends SignalBoxNetworkHandler {
             grid.setCounterFromNetwork(buffer.getInt());
         } else {
             final BlockPos pos = buffer.getBlockPos();
-            SignalBoxHandler.unlinkPosFromSignalBox(new StateInfo(container.getTile().getLevel(),
-                    container.getTile().getBlockPos()), pos);
+            SignalBoxHandler.unlinkPosFromSignalBox(reader.getStateInfo(), pos);
         }
     }
 
@@ -100,4 +86,13 @@ public class DebugNetworkHandler extends SignalBoxNetworkHandler {
         optionEntry.addEntry(entryType, entry);
     }
 
+    @Override
+    public StateInfo getStateInfo() {
+        return null;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return false;
+    }
 }

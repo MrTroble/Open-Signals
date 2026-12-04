@@ -14,6 +14,7 @@ import com.troblecodings.signals.blocks.Signal;
 import com.troblecodings.signals.core.NetworkBufferWrappers;
 import com.troblecodings.signals.core.StateInfo;
 import com.troblecodings.signals.enums.ChangedState;
+import com.troblecodings.signals.tileentitys.SignalTileEntity;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
@@ -40,8 +41,8 @@ public class ClientSignalStateHandler implements INetworkSync {
     @Override
     public void deserializeClient(final ReadBuffer buffer) {
         final Minecraft mc = Minecraft.getInstance();
-        mc.submit(() -> {
-            final World level = mc.level;
+        mc.doRunTask(() -> {
+            final ClientLevel level = mc.level;
             final BlockPos signalPos = buffer.getBlockPos();
             final StateInfo stateInfo = new StateInfo(level, signalPos);
             final int signalID = buffer.getInt();
@@ -55,9 +56,8 @@ public class ClientSignalStateHandler implements INetworkSync {
             final Map<SEProperty, String> newProperties = buffer.getMapWithCombinedValueFunc(
                     NetworkBufferWrappers.getSEPropertyFunc(signal),
                     (buf, prop) -> prop.getObjFromID(buf.getByteToUnsignedInt()));
-            final Map<SEProperty, String> properties;
             synchronized (CURRENTLY_LOADED_STATES) {
-                properties =
+                final Map<SEProperty, String> properties =
                         CURRENTLY_LOADED_STATES.computeIfAbsent(stateInfo, _u -> new HashMap<>());
                 properties.putAll(newProperties);
                 CURRENTLY_LOADED_STATES.put(stateInfo, properties);
@@ -66,13 +66,15 @@ public class ClientSignalStateHandler implements INetworkSync {
                 return;
             final long startTime = Calendar.getInstance().getTimeInMillis();
             SERVICE.execute(() -> {
-                TileEntity entity;
+                BlockEntity entity;
                 while ((entity = level.getBlockEntity(signalPos)) == null) {
                     final long currentTime = Calendar.getInstance().getTimeInMillis();
                     if (currentTime - startTime >= 5000)
                         return;
                     continue;
                 }
+                if (!(entity instanceof SignalTileEntity))
+                    return;
                 final BlockState state = entity.getBlockState();
                 mc.level.setBlocksDirty(signalPos, state, state);
                 entity.requestModelDataUpdate();

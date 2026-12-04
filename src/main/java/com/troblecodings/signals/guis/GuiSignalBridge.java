@@ -198,8 +198,8 @@ public class GuiSignalBridge extends GuiBase {
         final UIEntity plane = new UIEntity();
         plane.setHeight(TILE_COUNT * TILE_WIDTH);
         plane.setWidth(TILE_COUNT * TILE_WIDTH);
-        plane.add(new UIBorder(UISignalBoxRendering.GRID_COLOR, 2));
-        plane.add(new UIColor(GuiSignalBox.BACKGROUND_COLOR));
+        plane.add(new UIBorder(GRID_COLOR, 2));
+        plane.add(new UIColor(BACKGROUD_COLOR));
         plane.add(new UIBox(UIBox.VBOX, 0).setPageable(false));
         for (int x = 0; x < TILE_COUNT; x++) {
             final UIEntity row = new UIEntity();
@@ -211,7 +211,7 @@ public class GuiSignalBridge extends GuiBase {
                 final UIEntity tile = new UIEntity();
                 tile.setHeight(TILE_WIDTH);
                 tile.setWidth(TILE_WIDTH);
-                tile.add(new UIBorder(UISignalBoxRendering.GRID_COLOR, 0.5f));
+                tile.add(new UIBorder(GRID_COLOR, 0.5f));
                 row.add(tile);
                 final SignalBridgeBasicBlock savedBlock = container.builder.getBlockOnPoint(point);
                 if (savedBlock != null) {
@@ -266,8 +266,8 @@ public class GuiSignalBridge extends GuiBase {
         final UIEntity entity = new UIEntity();
         entity.setHeight(TILE_COUNT * TILE_WIDTH);
         entity.setWidth(TILE_COUNT * TILE_WIDTH);
-        entity.add(new UIBorder(UISignalBoxRendering.GRID_COLOR, 2));
-        entity.add(new UIColor(GuiSignalBox.BACKGROUND_COLOR));
+        entity.add(new UIBorder(GRID_COLOR, 2));
+        entity.add(new UIColor(BACKGROUD_COLOR));
         renderEntity = new UIEntity();
         renderEntity.setHeight(TILE_COUNT * TILE_WIDTH);
         renderEntity.setWidth(TILE_COUNT * TILE_WIDTH);
@@ -330,7 +330,7 @@ public class GuiSignalBridge extends GuiBase {
                 for (int i = 0; i < availableSignals.count(); i++) {
                     final int index = i;
                     final Signal signal = availableSignals.getObjFromID(index);
-                    final String name = availableSignals.getLocalizedName() + ": "
+                    final String name = availableSignals.getName() + ": "
                             + I18Wrapper.format(signal.toString());
                     final UIEntity button = GuiElements.createButton(name, e2 -> {
                         final UIEntity nameEntity = new UIEntity();
@@ -703,13 +703,11 @@ public class GuiSignalBridge extends GuiBase {
         final UIEntity blockEntity = new UIEntity();
         blockEntity.setWidth(width);
         blockEntity.setHeight(height);
-        blockEntity.add(new UIColor(GuiSignalBox.BACKGROUND_COLOR));
+        blockEntity.add(new UIColor(BACKGROUD_COLOR));
         if (showName) {
-            final UILabel label =
-                    new UILabel(customName.isEmpty()
-                            ? I18Wrapper.format("block." + OpenSignalsMain.MODID + "."
-                                    + block.delegate.name().getPath())
-                            : customName);
+            final UILabel label = new UILabel(customName.isEmpty()
+                    ? I18Wrapper.format("tile." + block.delegate.name().getPath() + ".name")
+                    : customName);
             label.setCenterY(false);
             label.setTextColor(blockEntity.getBasicTextColor());
             blockEntity.add(label);
@@ -724,8 +722,9 @@ public class GuiSignalBridge extends GuiBase {
         preview.add(new UIScale(previewScale, previewScale, previewScale));
 
         if (enableRotation) {
-            preview.add(new UIDrag((x, y) -> renderer
-                    .updateRotation(QuaternionWrapper.fromXYZ(0, (float) x * 0.1f, 0)), 1));
+            preview.add(new UIDrag(
+                    (x, y) -> renderer.updateRotation(Quaternion.fromXYZ(0, (float) x * 0.1f, 0)),
+                    1));
         }
 
         preview.add(new UIScissor());

@@ -34,13 +34,13 @@ public class SignalAnimationHandler {
     private int animationsRunning = 0;
     private long lastWorldTick = -1;
 
-    public static final float BASIC_ANIMATION_SPEED = 0.001f;
+    public static final float BASIC_ANIMATION_SPEED = 0.00055f;
 
     public SignalAnimationHandler(final SignalTileEntity tile) {
         this.tile = tile;
     }
 
-    private final Map<IBakedModel, Entry<ModelTranslation, List<SignalAnimation>>> animationPerModel =
+    private final Map<BakedModel, Entry<ModelTranslation, List<SignalAnimation>>> animationPerModel =
             new HashMap<>();
 
     public void render(final RenderAnimationInfo info) {
@@ -52,9 +52,9 @@ public class SignalAnimationHandler {
             this.lastWorldTick = currentTick;
         }
         final SignalAngel angle = state.getValue(Signal.ANGEL);
-        final BlockModelRenderer renderer = info.dispatcher.getModelRenderer();
-        final IVertexBuilder vertex =
-                info.source.getBuffer(RenderTypeLookup.getRenderType(state, false));
+        final ModelBlockRenderer renderer = info.dispatcher.getModelRenderer();
+        final VertexConsumer vertex =
+                info.source.getBuffer(ItemBlockRenderTypes.getRenderType(state, false));
         final IModelData data = tile.getModelData();
 
         final float tick = currentTick - this.lastWorldTick;
@@ -148,20 +148,18 @@ public class SignalAnimationHandler {
     }
 
     public void updateAnimationListFromBlock() {
-        synchronized (animationPerModel) {
-            animationPerModel.clear();
-            final Map<Entry<String, VectorWrapper>, List<SignalAnimation>> map = //
-                    SignalAnimationConfigParser.ALL_ANIMATIONS.get(tile.getSignal());
-            map.forEach((entry, animations) -> {
-                final IBakedModel model = SignalCustomModel.getModelFromLocation(
-                        new ResourceLocation(OpenSignalsMain.MODID, entry.getKey()));
-                final ModelTranslation translation =
-                        new ModelTranslation(VectorWrapper.ZERO, Quaternion.ONE);
-                translation.setModelTranslation(entry.getValue().copy());
-                animationPerModel.put(model, Maps.immutableEntry(translation, animations.stream()
-                        .map(animation -> animation.copy()).collect(Collectors.toList())));
-            });
-        }
+        animationPerModel.clear();
+        final Map<Entry<String, VectorWrapper>, List<SignalAnimation>> map = //
+                SignalAnimationConfigParser.ALL_ANIMATIONS.get(tile.getSignal());
+        map.forEach((entry, animations) -> {
+            final BakedModel model = SignalCustomModel.getModelFromLocation(
+                    new ResourceLocation(OpenSignalsMain.MODID, entry.getKey()));
+            final ModelTranslation translation =
+                    new ModelTranslation(VectorWrapper.ZERO, Quaternion.ONE);
+            translation.setModelTranslation(entry.getValue().copy());
+            animationPerModel.put(model, Maps.immutableEntry(translation, animations.stream()
+                    .map(animation -> animation.copy()).collect(Collectors.toList())));
+        });
     }
 
 }

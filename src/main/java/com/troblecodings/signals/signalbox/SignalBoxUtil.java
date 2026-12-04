@@ -27,12 +27,6 @@ import net.minecraft.world.World;
 
 public final class SignalBoxUtil {
 
-    public static final int FREE_COLOR = ConfigHandler.CLIENT.signalboxFreeColor.get();
-    public static final int SELECTED_COLOR = ConfigHandler.CLIENT.signalboxSelectColor.get();
-    public static final int USED_COLOR = ConfigHandler.CLIENT.signalboxUsedColor.get();
-    public static final int PREPARED_COLOR = ConfigHandler.CLIENT.signalboxPreparedColor.get();
-    public static final int SHUNTING_COLOR = ConfigHandler.CLIENT.signalboxShuntingColor.get();
-
     private static List<Point> debugPointList = new ArrayList<>();
 
     private SignalBoxUtil() {
@@ -288,7 +282,7 @@ public final class SignalBoxUtil {
     private static boolean isPowerd(final SignalBoxTileEntity tile, final BlockPos pos) {
         if (tile == null)
             return false;
-        final World world = tile.getLevel();
+        final Level world = tile.getLevel();
         if (world == null) {
             OpenSignalsMain.getLogger()
                     .error("The world is null when trying to load a blockstate to create a pathway!"
