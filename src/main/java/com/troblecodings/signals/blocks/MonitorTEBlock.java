@@ -62,7 +62,9 @@ public class MonitorTEBlock extends Monitor {
         final DrawInfo drawInfo = new DrawInfo(0, 0, info.stack, renderSizeY);
         drawInfo.push();
         drawInfo.alphaOn();
+        drawInfo.blendOn();
         drawInfo.depthOff();
+        drawInfo.disableTexture();
         drawInfo.applyColor();
 
         final float insets = getMonitorProperties().getInsets();
@@ -93,8 +95,10 @@ public class MonitorTEBlock extends Monitor {
         drawInfo.scale(1, 1, -0.1f);
         rendering.draw(drawInfo);
 
-        drawInfo.depthOff();
+        drawInfo.enableTexture();
         drawInfo.alphaOff();
+        drawInfo.blendOff();
+        drawInfo.depthOn();
         drawInfo.pop();
     }
 
