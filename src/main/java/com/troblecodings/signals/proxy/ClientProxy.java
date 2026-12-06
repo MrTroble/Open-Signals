@@ -2,6 +2,7 @@ package com.troblecodings.signals.proxy;
 
 import com.troblecodings.signals.OpenSignalsMain;
 import com.troblecodings.signals.blocks.BasicBlock;
+import com.troblecodings.signals.blocks.Monitor;
 import com.troblecodings.signals.blocks.MonitorTEBlock;
 import com.troblecodings.signals.blocks.PathwayRequester;
 import com.troblecodings.signals.blocks.RedstoneIO;
@@ -27,14 +28,16 @@ import com.troblecodings.signals.handler.MonitorNetworkHandler;
 import com.troblecodings.signals.handler.NameHandler;
 import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.items.Placementtool;
+import com.troblecodings.signals.models.CustomModelLoader;
 import com.troblecodings.signals.signalbridge.SignalBridgeBasicBlock;
 import com.troblecodings.signals.tileentitys.MonitorSpecialRenderer;
 import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 import com.troblecodings.signals.tileentitys.SignalSpecialRenderer;
 import com.troblecodings.signals.tileentitys.SignalTileEntity;
 
-import net.minecraft.client.Monitor;
 import net.minecraft.tileentity.TileEntityType;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent;
@@ -58,6 +61,9 @@ public class ClientProxy extends CommonProxy {
         OpenSignalsMain.handler.addGui(Monitor.class, GuiMonitorSelection::new);
         OpenSignalsMain.handler.addGui(MonitorTEBlock.class, GuiMonitor::new);
         OpenSignalsMain.handler.addGui(SignalReader.class, GuiSignalReader::new);
+        ModelLoaderRegistry.registerLoader(
+                new ResourceLocation(OpenSignalsMain.MODID, "oscustommodelloader"),
+                CustomModelLoader.INSTANCE);
     }
 
     @SuppressWarnings("unchecked")
