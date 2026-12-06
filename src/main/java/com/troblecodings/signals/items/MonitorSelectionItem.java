@@ -12,14 +12,14 @@ import com.troblecodings.signals.handler.MonitorNetworkHandler;
 import com.troblecodings.signals.init.OSTabs;
 import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItemUseContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemUseContext;
+import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class MonitorSelectionItem extends Item implements MessageWrapper {
 
@@ -28,20 +28,20 @@ public class MonitorSelectionItem extends Item implements MessageWrapper {
     }
 
     @Override
-    public InteractionResult useOn(final UseOnContext context) {
-        final Player player = context.getPlayer();
-        final Level worldIn = context.getLevel();
+    public ActionResultType useOn(final ItemUseContext context) {
+        final PlayerEntity player = context.getPlayer();
+        final World worldIn = context.getLevel();
         if (worldIn.isEmptyBlock(context.getClickedPos()))
-            return InteractionResult.FAIL;
+            return ActionResultType.FAIL;
         if (player.isShiftKeyDown()) {
             if (!worldIn.isClientSide) {
-                OpenSignalsMain.handler.invokeGui(Monitor.class, player, worldIn, player.getOnPos(),
-                        "monitor");
+                OpenSignalsMain.handler.invokeGui(Monitor.class, player, worldIn,
+                        player.blockPosition(), "monitor");
             }
-            return InteractionResult.sidedSuccess(worldIn.isClientSide);
+            return ActionResultType.sidedSuccess(worldIn.isClientSide);
         }
         if (worldIn.isClientSide)
-            return InteractionResult.CONSUME;
+            return ActionResultType.CONSUME;
         final NBTWrapper wrapper = NBTWrapper.getOrCreateWrapper(player.getMainHandItem());
         final int monitorID = wrapper.getInteger(ContainerMonitorSelection.MONITOR_TYPE_ID);
         final Monitor monitor = Monitor.MONITORS.get(monitorID);
@@ -53,17 +53,17 @@ public class MonitorSelectionItem extends Item implements MessageWrapper {
                 context.getHorizontalDirection().getOpposite(), sizeX, sizeY);
 
         if (allMonitorPos.isEmpty())
-            return InteractionResult.CONSUME;
+            return ActionResultType.CONSUME;
 
         for (final BlockPos pos : allMonitorPos) {
             if (!worldIn.isEmptyBlock(pos)) {
                 if (!worldIn.isClientSide) {
                     translateMessageWrapper(player, "pt.blockinway");
                 }
-                return InteractionResult.FAIL;
+                return ActionResultType.FAIL;
             }
         }
-        final BlockPlaceContext placeContext = new BlockPlaceContext(context);
+        final BlockItemUseContext placeContext = new BlockItemUseContext(context);
         final BlockPos firstPos = allMonitorPos.remove(0);
         worldIn.setBlock(firstPos,
                 monitor.getTileEntityMonitorBlock().getStateForPlacement(placeContext), 3);
@@ -74,7 +74,7 @@ public class MonitorSelectionItem extends Item implements MessageWrapper {
             worldIn.setBlock(pos, monitor.getStateForPlacement(placeContext), 3);
         }
         MonitorNetworkHandler.sendTileData(tile, worldIn.players());
-        return InteractionResult.SUCCESS;
+        return ActionResultType.SUCCESS;
     }
 
     private List<BlockPos> getMonitorPos(final BlockPos start, final Direction direction,

@@ -4,8 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.annotation.Nonnull;
-
 import com.google.common.collect.ImmutableMap;
 import com.troblecodings.core.NBTWrapper;
 import com.troblecodings.core.interfaces.NamableWrapper;
@@ -22,16 +20,14 @@ import com.troblecodings.signals.core.TileEntityInfo;
 import com.troblecodings.signals.handler.ClientSignalStateHandler;
 import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.handler.SignalStateInfo;
-import com.troblecodings.signals.models.ModelInfoWrapper;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.block.Block;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.model.data.IModelData;
 
 public class SignalTileEntity extends SyncableTileEntity implements NamableWrapper, ISyncable {
 
@@ -155,7 +151,7 @@ public class SignalTileEntity extends SyncableTileEntity implements NamableWrapp
             SignalStateHandler.addListener(new SignalStateInfo(level, worldPosition, getSignal()),
                     listener);
             linkedPositions.forEach(pos -> loadChunkAndGetTile(SignalReaderTileEntity.class,
-                    (ServerLevel) level, pos, (tile, chunk) -> tile.onLoad()));
+                    (ServerWorld) level, pos, (tile, chunk) -> tile.onLoad()));
         } else if (getSignal().hasAnimation()) {
             handler.updateAnimationListFromBlock();
             handler.updateStates(

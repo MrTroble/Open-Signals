@@ -10,9 +10,8 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.function.Consumer;
 
-import org.apache.logging.log4j.core.config.plugins.convert.HexConverter;
-
 import com.google.common.collect.ImmutableList;
+import com.troblecodings.core.HexConverter;
 import com.troblecodings.core.QuaternionWrapper;
 import com.troblecodings.signals.OpenSignalsMain;
 import com.troblecodings.signals.SEProperty;
@@ -155,7 +154,7 @@ public class Signal extends BasicBlock {
     @Override
     public VoxelShape getBlockSupportShape(final BlockState stat, final IBlockReader getter,
             final BlockPos pos) {
-        return VoxelShapes.block();
+        return VoxelShapes.empty();
     }
 
     @Override
@@ -273,7 +272,7 @@ public class Signal extends BasicBlock {
 
     @OnlyIn(Dist.CLIENT)
     public int colorMultiplier(final int tintIndex) {
-        return this.prop.colors.get(tintIndex);
+        return HexConverter.decodeARGB(this.prop.colors.get(tintIndex));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -283,6 +282,7 @@ public class Signal extends BasicBlock {
 
     @OnlyIn(Dist.CLIENT)
     public void renderOverlay(final RenderOverlayInfo info) {
+
         final Map<SEProperty, String> map = ClientSignalStateHandler.getClientStates(
                 new StateInfo(info.tileEntity.getLevel(), info.tileEntity.getBlockPos()));
         final String customNameState = map.get(CUSTOMNAME);
@@ -310,7 +310,7 @@ public class Signal extends BasicBlock {
                 nameWidths[i] = info.font.width(splitNames[i]);
             }
             final float nameWidthFull = info.font.width(name);
-            final int textColor = this.prop.textColor;
+            final int textColor = HexConverter.decodeARGB(this.prop.textColor);
             final float scale = Math.min(1 / (22 * (nameWidthFull / this.prop.signWidth)), 0.1f);
 
             cache.update(name, customRenderHeight, doubleSidedText, splitNames, nameWidths,
@@ -325,35 +325,33 @@ public class Signal extends BasicBlock {
         final BlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof Signal))
             return;
-        boolean doubleSidedText = false;
-        for (final PredicateProperty<Boolean> boolProp : this.prop.doubleSidedText) {
-            if (boolProp.predicate.test(map)) {
-                info.stack.pushPose();
-                info.stack.translate(info.x + 0.5f, info.y + cache.getCustomRenderHeight(),
-                        info.z + 0.5f);
-                info.stack.mulPose(angle);
 
-                if (!this.prop.autoscale) {
-                    renderSingleOverlay(info, cache);
-                } else {
-                    renderSingleScaleOverlay(info, cache);
-                }
+        final SignalAngel face = state.getValue(Signal.ANGEL);
+        final Quaternion angle = face.getQuaternion();
 
-                if (cache.getDoubleSidedText()) {
-                    final Quaternion quad = new Quaternion(QuaternionWrapper.fromXYZ(0,
-                            (float) (-face.getRadians() + Math.PI), 0));
-                    info.stack.mulPose(quad);
-                    info.stack.mulPose(face.getQuaternion());
+        info.stack.pushPose();
+        info.stack.translate(info.x + 0.5f, info.y + cache.getCustomRenderHeight(), info.z + 0.5f);
+        info.stack.mulPose(angle);
 
-                    if (!this.prop.autoscale) {
-                        renderSingleOverlay(info, cache);
-                    } else {
-                        renderSingleScaleOverlay(info, cache);
-                    }
-                }
-                info.stack.popPose();
+        if (!this.prop.autoscale) {
+            renderSingleOverlay(info, cache);
+        } else {
+            renderSingleScaleOverlay(info, cache);
+        }
+
+        if (cache.getDoubleSidedText()) {
+            final Quaternion quad = new Quaternion(
+                    QuaternionWrapper.fromXYZ(0, (float) (-face.getRadians() + Math.PI), 0));
+            info.stack.mulPose(quad);
+            info.stack.mulPose(face.getQuaternion());
+
+            if (!this.prop.autoscale) {
+                renderSingleOverlay(info, cache);
+            } else {
+                renderSingleScaleOverlay(info, cache);
             }
         }
+        info.stack.popPose();
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -402,20 +400,20 @@ public class Signal extends BasicBlock {
     }
 
     @Override
-    public ActionResultType use(final BlockState state, final World world, final BlockPos pos,
-            final PlayerEntity player, final Hand hand, final BlockRayTraceResult result) {
-        if (!(state.getBlock() instanceof Signal))
+    public ActionResultType use(final BlockState blockstate, final World level,
+            final BlockPos blockPos, final PlayerEntity placer, final Hand hand,
+            final BlockRayTraceResult blockHit) {
+        if (!(blockstate.getBlock() instanceof Signal))
             return ActionResultType.FAIL;
-        final SignalStateInfo stateInfo = new SignalStateInfo(world, pos, this);
-        final Map<SEProperty, String> properties = SignalStateHandler.getStates(stateInfo);
-        final boolean customname = canHaveCustomname(properties);
-        final Item item = player.getItemInHand(Hand.MAIN_HAND).getItem();
+        final SignalStateInfo stateInfo = new SignalStateInfo(level, blockPos, this);
+        final boolean customname = canHaveCustomname(SignalStateHandler.getStates(stateInfo));
+        final Item item = placer.getItemInHand(Hand.MAIN_HAND).getItem();
         if (item.equals(OSItems.MANIPULATOR) && (canBeLinked() || customname)) {
-            OpenSignalsMain.handler.invokeGui(Signal.class, player, world, pos, "signal");
+            OpenSignalsMain.handler.invokeGui(Signal.class, placer, level, blockPos, "signal");
             return ActionResultType.SUCCESS;
         }
-        if (loadRedstoneOutput(world, stateInfo)) {
-            world.blockUpdated(pos, state.getBlock());
+        if (loadRedstoneOutput(level, stateInfo)) {
+            level.blockUpdated(blockPos, this);
             return ActionResultType.SUCCESS;
         }
         return ActionResultType.PASS;

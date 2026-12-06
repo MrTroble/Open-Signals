@@ -23,10 +23,10 @@ import com.troblecodings.signals.tileentitys.IChunkLoadable;
 import com.troblecodings.signals.tileentitys.RedstoneIOTileEntity;
 import com.troblecodings.signals.tileentitys.SignalControllerTileEntity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Direction;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.server.ServerWorld;
 
 public class ContainerSignalController extends ContainerBase
         implements UIClientSync, IChunkLoadable {
@@ -209,7 +209,7 @@ public class ContainerSignalController extends ContainerBase
                 if (info.pos == null || linkedInput == null) {
                     break;
                 }
-                loadChunkAndGetTile(RedstoneIOTileEntity.class, (ServerLevel) info.world,
+                loadChunkAndGetTile(RedstoneIOTileEntity.class, (ServerWorld) info.world,
                         linkedInput, (tile, _u) -> tile.unlinkController(info.pos));
                 controllerEntity.setLinkedRSInput(null);
                 break;
@@ -292,13 +292,13 @@ public class ContainerSignalController extends ContainerBase
     }
 
     @Override
-    public Player getPlayer() {
+    public PlayerEntity getPlayer() {
         return info.player;
     }
 
     @Override
-    public boolean stillValid(final Player playerIn) {
-        if (playerIn instanceof Player) {
+    public boolean stillValid(final PlayerEntity playerIn) {
+        if (playerIn instanceof PlayerEntity) {
             info.player = playerIn;
         }
         return true;

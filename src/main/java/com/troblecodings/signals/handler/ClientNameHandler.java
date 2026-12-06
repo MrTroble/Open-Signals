@@ -9,8 +9,8 @@ import com.troblecodings.signals.core.StateInfo;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.network.NetworkEvent.ServerCustomPayloadEvent;
 
@@ -27,9 +27,9 @@ public class ClientNameHandler implements INetworkSync {
     @Override
     public void deserializeClient(final ReadBuffer buffer) {
         final Minecraft mc = Minecraft.getInstance();
-        mc.doRunTask(() -> {
+        mc.submit(() -> {
             final BlockPos pos = buffer.getBlockPos();
-            final ClientLevel world = mc.level;
+            final ClientWorld world = mc.level;
             final StateInfo info = new StateInfo(world, pos);
             final boolean removed = buffer.getBoolean();
             if (removed) {
@@ -45,8 +45,8 @@ public class ClientNameHandler implements INetworkSync {
             final BlockState state = world.getBlockState(pos);
             if (state == null)
                 return;
-            level.setBlocksDirty(pos, state, state);
-            level.setBlockAndUpdate(pos, state);
+            world.setBlocksDirty(pos, state, state);
+            world.setBlockAndUpdate(pos, state);
         });
     }
 

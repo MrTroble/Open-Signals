@@ -43,14 +43,14 @@ import com.troblecodings.signals.handler.ClientSignalStateHandler;
 import com.troblecodings.signals.init.OSBlocks;
 import com.troblecodings.signals.models.SignalCustomModel;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.audio.SimpleSound;
+import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.client.renderer.model.BakedQuad;
+import net.minecraft.client.renderer.model.IBakedModel;
+import net.minecraft.util.Direction;
+import net.minecraft.util.SoundEvents;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.model.data.EmptyModelData;
@@ -276,12 +276,12 @@ public class GuiSignalController extends GuiBase {
 
     private static UIEntity getButtonPatternEntity(final Consumer<UIEntity> consumer,
             final String desc) {
-        final SoundManager handler = Minecraft.getInstance().getSoundManager();
+        final SoundHandler handler = Minecraft.getInstance().getSoundManager();
         final UIEntity buttonEntity = new UIEntity();
         buttonEntity.setHeight(20);
         buttonEntity.setWidth(20);
-        buttonEntity.add(new UIClickable(consumer.andThen(
-                e -> handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)))));
+        buttonEntity.add(new UIClickable(consumer
+                .andThen(e -> handler.play(SimpleSound.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)))));
         if (!desc.isEmpty()) {
             buttonEntity.add(new UIToolTip(I18Wrapper.format(desc)));
         }
@@ -334,7 +334,7 @@ public class GuiSignalController extends GuiBase {
     private void addSideAndIDSelection(final UIEntity rightSide) {
         final Minecraft mc = Minecraft.getInstance();
         final BlockState state = OSBlocks.HV_SIGNAL_CONTROLLER.defaultBlockState();
-        final BakedModel model = mc.getBlockRenderer().getBlockModel(state);
+        final IBakedModel model = mc.getBlockRenderer().getBlockModel(state);
 
         rightSide.add(getRowOfDirectionSelectionInfo());
         for (final Direction face : Direction.values()) {
@@ -498,7 +498,7 @@ public class GuiSignalController extends GuiBase {
     private void addLinkedPosInfo(final UIEntity leftSide) {
         final Minecraft mc = Minecraft.getInstance();
         final BlockState state = OSBlocks.REDSTONE_IN.defaultBlockState();
-        final BakedModel model = mc.getBlockRenderer().getBlockModel(state);
+        final IBakedModel model = mc.getBlockRenderer().getBlockModel(state);
 
         final UIEntity redstoneEntity = new UIEntity();
         redstoneEntity.setInheritWidth(true);

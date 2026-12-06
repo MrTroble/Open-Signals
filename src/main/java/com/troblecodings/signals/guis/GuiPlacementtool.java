@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.matrix.MatrixStack;
 import com.troblecodings.core.I18Wrapper;
 import com.troblecodings.core.NBTWrapper;
 import com.troblecodings.core.WriteBuffer;
@@ -25,9 +25,9 @@ import com.troblecodings.signals.core.JsonEnum;
 import com.troblecodings.signals.enums.ChangeableStage;
 import com.troblecodings.signals.items.Placementtool;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -40,7 +40,7 @@ public class GuiPlacementtool extends GuiBase {
     private final PreviewSideBar previewSidebar = new PreviewSideBar(-9);
     private Signal currentSelectedBlock;
     private final Placementtool tool;
-    private final Player player;
+    private final PlayerEntity player;
     private final ContainerPlacementtool container;
     private UIEnumerable enumerable;
     private boolean loaded = false;
@@ -58,7 +58,7 @@ public class GuiPlacementtool extends GuiBase {
     }
 
     @Override
-    public void renderComponentTooltip(final PoseStack stack, final List<Component> list,
+    public void renderComponentTooltip(final MatrixStack stack, final List<ITextComponent> list,
             final int mouseX, final int mouseY) {
         final int oldWidth = this.width;
         this.width *= 0.7;

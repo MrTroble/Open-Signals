@@ -42,11 +42,11 @@ import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.signalbox.entrys.PathOptionEntry;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.block.Rotation;
+import net.minecraft.client.audio.SimpleSound;
+import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.util.Rotation;
+import net.minecraft.util.SoundEvents;
+import net.minecraft.util.math.BlockPos;
 
 public class ModeDropDownBoxUI {
 
@@ -601,7 +601,7 @@ public class ModeDropDownBoxUI {
 
     private UIEntity getCheckBoxEntityforType(final EnumGuiMode mode, final Rotation rotation,
             final PathEntryType<TCBoolean> type, final String name, final TCBoolean defaultValue) {
-        final SoundManager handler = Minecraft.getInstance().getSoundManager();
+        final SoundHandler handler = Minecraft.getInstance().getSoundManager();
 
         final UIEntity hentity = new UIEntity();
         hentity.setInheritWidth(true);
@@ -616,7 +616,7 @@ public class ModeDropDownBoxUI {
         checkBox.setChecked((option.getEntry(type).orElseGet(() -> defaultValue)).booleanValue());
         final UIClickable clickable = new UIClickable(e -> {
             checkBox.setChecked(!checkBox.isChecked());
-            handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            handler.play(SimpleSound.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
             if (checkBox.isChecked() != defaultValue.booleanValue()) {
                 option.setEntry(type, TCBoolean.valueOf(checkBox.isChecked()));
             } else {
@@ -632,7 +632,7 @@ public class ModeDropDownBoxUI {
 
     private UIEntity getCheckBoxEntityforType(final EnumGuiMode mode, final Rotation rotation,
             final PathEntryType<Boolean> type, final String name, final boolean defaultValue) {
-        final SoundManager handler = Minecraft.getInstance().getSoundManager();
+        final SoundHandler handler = Minecraft.getInstance().getSoundManager();
 
         final UIEntity hentity = new UIEntity();
         hentity.setInheritWidth(true);
@@ -647,7 +647,7 @@ public class ModeDropDownBoxUI {
         checkBox.setChecked((option.getEntry(type).orElseGet(() -> defaultValue)));
         final UIClickable clickable = new UIClickable(e -> {
             checkBox.setChecked(!checkBox.isChecked());
-            handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            handler.play(SimpleSound.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
             if (checkBox.isChecked() != defaultValue) {
                 option.setEntry(type, checkBox.isChecked());
             } else {

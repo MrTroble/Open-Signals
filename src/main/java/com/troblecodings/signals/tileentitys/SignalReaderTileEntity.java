@@ -25,13 +25,13 @@ import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.handler.SignalStateInfo;
 import com.troblecodings.signals.parser.interm.LogicalSymbols;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.block.Block;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.util.Direction;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
+import net.minecraft.world.server.ServerWorld;
 
 public class SignalReaderTileEntity extends SyncableTileEntity implements ILinkableTile {
 
@@ -156,7 +156,7 @@ public class SignalReaderTileEntity extends SyncableTileEntity implements ILinka
         if (level.isClientSide)
             return;
         unlink();
-        loadChunkAndGetTile(SignalTileEntity.class, (ServerLevel) level, signalPos,
+        loadChunkAndGetTile(SignalTileEntity.class, (ServerWorld) level, signalPos,
                 (tile, chunk) -> tile.removeLinkedSignalReader(getBlockPos()));
     }
 
@@ -227,7 +227,7 @@ public class SignalReaderTileEntity extends SyncableTileEntity implements ILinka
     }
 
     @Override
-    public boolean link(final BlockPos pos, final CompoundTag tag) {
+    public boolean link(final BlockPos pos, final CompoundNBT tag) {
         @SuppressWarnings("deprecation")
         final Block block = Registry.BLOCK.get(
                 new ResourceLocation(OpenSignalsMain.MODID, tag.getString(pos.toShortString())));
@@ -244,7 +244,7 @@ public class SignalReaderTileEntity extends SyncableTileEntity implements ILinka
     private void registerLinkOnSignal() {
         if (level.isClientSide)
             return;
-        loadChunkAndGetTile(SignalTileEntity.class, (ServerLevel) level, signalPos,
+        loadChunkAndGetTile(SignalTileEntity.class, (ServerWorld) level, signalPos,
                 (tile, chunk) -> tile.addLinkedSignalReader(getBlockPos()));
     }
 
@@ -279,7 +279,7 @@ public class SignalReaderTileEntity extends SyncableTileEntity implements ILinka
                 final Map<SEProperty, String> changedProperties, final ChangedState changedState) {
             if (info.isWorldNullOrClientSide())
                 return;
-            tile.loadChunkAndGetTile(SignalReaderTileEntity.class, (ServerLevel) tile.level,
+            tile.loadChunkAndGetTile(SignalReaderTileEntity.class, (ServerWorld) tile.level,
                     tile.worldPosition, (tile, chunk) -> {
                         if (changedState.equals(ChangedState.REMOVED_FROM_FILE)) {
                             tile.unlink();

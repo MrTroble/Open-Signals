@@ -369,10 +369,10 @@ public class PathwayData {
                     grid.getNode(firstPos.getPoint()).getOption(firstPos.getModeSet()).orElse(null);
             final List<ModeIdentifier> posIdents = getPreSignalData(entry, grid);
             this.preSignals = ImmutableList.copyOf(posIdents.stream().map(ident -> {
-                final PathOptionEntry vpEntry =
-                        grid.getNode(ident.getPoint()).getOption(ident.getModeSet())
-                                .orElse(SignalBoxFactory.getFactory().getEntry());
-                return new OtherSignalIdentifier(ident.getPoint(), ident.getModeSet(), ident.pos,
+                final PathOptionEntry vpEntry = grid.getNode(ident.point).getOption(ident.mode)
+                        .orElse(new PathOptionEntry());
+                return new OtherSignalIdentifier(ident.point, ident.mode,
+                        vpEntry.getEntry(PathEntryType.SIGNAL).orElseGet(() -> null),
                         vpEntry.getEntry(PathEntryType.SIGNAL_REPEATER).orElse(false),
                         EnumGuiMode.VP, grid);
             }).filter(ident -> ident.pos != null).collect(Collectors.toList()));
@@ -461,7 +461,6 @@ public class PathwayData {
         tag.putList(LIST_OF_PROTECTIONWAY_NODES,
                 protectionWayNodes.stream().map(NODE_WRAPPER_FUNC)::iterator);
         tag.putString(PATH_TYPE, this.type.name());
-        tag.putBoolean(IS_INTERSIGNALBOX_PATHWAY, isInterSignalBoxPW);
     }
 
     public void read(final NBTWrapper tag) {

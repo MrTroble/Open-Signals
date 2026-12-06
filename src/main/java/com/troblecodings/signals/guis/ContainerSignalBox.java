@@ -46,8 +46,9 @@ import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.tileentitys.IChunkLoadable;
 
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.server.ServerWorld;
 
 public class ContainerSignalBox extends ContainerBase
         implements UIClientSync, IChunkLoadable, SignalBoxNetworkReader {
@@ -111,7 +112,7 @@ public class ContainerSignalBox extends ContainerBase
                     final AtomicReference<SignalBoxGrid> grid = new AtomicReference<>();
                     grid.set(SignalBoxHandler.getGrid(new StateInfo(info.world, entry.getKey())));
                     if (grid.get() == null) {
-                        loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerLevel) info.world,
+                        loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerWorld) info.world,
                                 entry.getKey(),
                                 (otherTile, _u) -> grid.set(otherTile.getSignalBoxGrid()));
                     }
@@ -277,7 +278,7 @@ public class ContainerSignalBox extends ContainerBase
             final boolean enable) {
         if (isClientSide())
             return;
-        final Level world = tile.getLevel();
+        final World world = tile.getLevel();
         grid.getNodeChecked(ident.point).ifPresent((node) -> {
             node.getOption(ident.mode)
                     .ifPresent(entry -> entry.getEntry(PathEntryType.SIGNAL).ifPresent(pos -> {

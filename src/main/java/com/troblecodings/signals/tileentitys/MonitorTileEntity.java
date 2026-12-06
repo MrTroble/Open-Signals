@@ -37,13 +37,13 @@ import com.troblecodings.signals.signalbox.SignalBoxGrid;
 import com.troblecodings.signals.signalbox.SignalBoxNode;
 import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.block.Block;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.util.ActionResultType;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 
 public class MonitorTileEntity extends SyncableTileEntity
         implements ILinkableTile, SignalBoxNetworkReader {
@@ -109,10 +109,10 @@ public class MonitorTileEntity extends SyncableTileEntity
         ((MonitorTEBlock) block).render(info, this, rendering);
     }
 
-    public InteractionResult onBlockActivated(final double hitX, final double hitY,
-            final MonitorBlockProperties props, final Player playerIn) {
+    public ActionResultType onBlockActivated(final double hitX, final double hitY,
+            final MonitorBlockProperties props, final PlayerEntity playerIn) {
         if (!hasLink() || renderStart.equals(new Point(-1, -1)))
-            return InteractionResult.FAIL;
+            return ActionResultType.FAIL;
         final int cellsX = renderEnd.getX() - renderStart.getX() + 1;
         final int cellsY = renderEnd.getY() - renderStart.getY() + 1;
 
@@ -131,25 +131,25 @@ public class MonitorTileEntity extends SyncableTileEntity
         final Point point = new Point(px, py);
         final SignalBoxNode node = grid.getNode(getPointRetranslated(point));
         if (node == null)
-            return InteractionResult.FAIL;
+            return ActionResultType.FAIL;
         if (startPoint == null && node.isValidStart()) {
             startPoint = point;
             rendering.addSelection(
                     grid.getUIProfile().getOperationModeSettings().getUserSelectionColor(), point,
                     SelectionType.FIRST);
-            return InteractionResult.SUCCESS;
+            return ActionResultType.SUCCESS;
         }
         if (!point.equals(startPoint) && node.isValidEnd()) {
             requestPathway(startPoint, point, playerIn);
             rendering.removeSelection(SelectionType.FIRST);
             startPoint = null;
-            return InteractionResult.SUCCESS;
+            return ActionResultType.SUCCESS;
         }
         if (point.equals(startPoint)) {
             rendering.removeSelection(SelectionType.FIRST);
             startPoint = null;
         }
-        return InteractionResult.FAIL;
+        return ActionResultType.FAIL;
     }
 
     private static int clamp(final int v, final int min, final int max) {
@@ -160,7 +160,7 @@ public class MonitorTileEntity extends SyncableTileEntity
         return new Point(p.getX() + renderStart.getX(), p.getY() + renderStart.getY());
     }
 
-    private void requestPathway(final Point start, final Point end, final Player playerIn) {
+    private void requestPathway(final Point start, final Point end, final PlayerEntity playerIn) {
         final Point p1 = getPointRetranslated(start);
         final Point p2 = getPointRetranslated(end);
         final SignalBoxNode nodeP1 = grid.getNode(p1);
@@ -185,7 +185,7 @@ public class MonitorTileEntity extends SyncableTileEntity
     }
 
     @Override
-    public boolean link(final BlockPos pos, final CompoundTag tag) {
+    public boolean link(final BlockPos pos, final CompoundNBT tag) {
         @SuppressWarnings("deprecation")
         final Block block = Registry.BLOCK.get(
                 new ResourceLocation(OpenSignalsMain.MODID, tag.getString(pos.toShortString())));

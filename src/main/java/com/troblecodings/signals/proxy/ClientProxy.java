@@ -2,7 +2,6 @@ package com.troblecodings.signals.proxy;
 
 import com.troblecodings.signals.OpenSignalsMain;
 import com.troblecodings.signals.blocks.BasicBlock;
-import com.troblecodings.signals.blocks.Monitor;
 import com.troblecodings.signals.blocks.MonitorTEBlock;
 import com.troblecodings.signals.blocks.PathwayRequester;
 import com.troblecodings.signals.blocks.RedstoneIO;
@@ -28,17 +27,15 @@ import com.troblecodings.signals.handler.MonitorNetworkHandler;
 import com.troblecodings.signals.handler.NameHandler;
 import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.items.Placementtool;
-import com.troblecodings.signals.models.CustomModelLoader;
 import com.troblecodings.signals.signalbridge.SignalBridgeBasicBlock;
 import com.troblecodings.signals.tileentitys.MonitorSpecialRenderer;
 import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 import com.troblecodings.signals.tileentitys.SignalSpecialRenderer;
 import com.troblecodings.signals.tileentitys.SignalTileEntity;
 
-import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
+import net.minecraft.client.Monitor;
 import net.minecraft.tileentity.TileEntityType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.model.ModelLoaderRegistry;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent;
 
@@ -68,10 +65,11 @@ public class ClientProxy extends CommonProxy {
     public void preinit(final FMLCommonSetupEvent event) {
         super.preinit(event);
 
-        BlockEntityRenderers.register(
-                (BlockEntityType<SignalTileEntity>) BasicBlock.BLOCK_ENTITYS.get(Signal.SUPPLIER),
+        ClientRegistry.bindTileEntityRenderer(
+                (TileEntityType<SignalTileEntity>) BasicBlock.BLOCK_ENTITYS.get(Signal.SUPPLIER),
                 SignalSpecialRenderer::new);
-        BlockEntityRenderers.register((BlockEntityType<MonitorTileEntity>) BasicBlock.BLOCK_ENTITYS
-                .get(MonitorTEBlock.SUPPLIER), MonitorSpecialRenderer::new);
+        ClientRegistry
+                .bindTileEntityRenderer((TileEntityType<MonitorTileEntity>) BasicBlock.BLOCK_ENTITYS
+                        .get(MonitorTEBlock.SUPPLIER), MonitorSpecialRenderer::new);
     }
 }

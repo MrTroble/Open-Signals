@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 
-import com.mojang.math.Quaternion;
+import com.troblecodings.core.QuaternionWrapper;
 import com.troblecodings.core.VectorWrapper;
 import com.troblecodings.guilib.ecs.entitys.UIBlockRender;
 import com.troblecodings.guilib.ecs.entitys.UIBlockRenderInfo;
@@ -26,8 +26,8 @@ import com.troblecodings.signals.enums.ChangeableStage;
 import com.troblecodings.signals.models.ModelInfoWrapper;
 import com.troblecodings.signals.models.SignalCustomModel;
 
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.model.IBakedModel;
+import net.minecraft.util.ResourceLocation;
 
 public class PreviewSideBar {
 
@@ -47,7 +47,7 @@ public class PreviewSideBar {
         blockRenderEntity.setWidth(60);
 
         blockRenderEntity.add(new UIDrag((x, y) -> blockRender
-                .updateRotation(Quaternion.fromXYZ(0, (float) x * MODIFIER, 0))));
+                .updateRotation(QuaternionWrapper.fromXYZ(0, (float) x * MODIFIER, 0))));
 
         blockRenderEntity.add(new UIScissor());
         blockRenderEntity.add(new UIColor(BACKGROUND_COLOR));
@@ -102,7 +102,7 @@ public class PreviewSideBar {
                 final ModelTranslation modelTranslation = animation.getFinalModelTranslation();
                 modelTranslation.setModelTranslation(entry.getValue().copy());
 
-                final BakedModel model = SignalCustomModel.getModelFromLocation(
+                final IBakedModel model = SignalCustomModel.getModelFromLocation(
                         new ResourceLocation(OpenSignalsMain.MODID, entry.getKey()));
 
                 final UIBlockRenderInfo info = new UIBlockRenderInfo(model,

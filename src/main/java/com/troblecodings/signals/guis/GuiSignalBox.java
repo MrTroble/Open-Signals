@@ -59,10 +59,10 @@ import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.signalbox.entrys.PathOptionEntry;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Rotation;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Rotation;
+import net.minecraft.util.math.BlockPos;
 
 public class GuiSignalBox extends GuiBase {
 
@@ -164,7 +164,7 @@ public class GuiSignalBox extends GuiBase {
             final UIEntity blockSelect = GuiElements.createEnumElement(blockPos, id -> {
                 final BlockPos setPos = id >= 0 ? positions.get(id) : null;
                 if (setPos == null) {
-                    if (option.getEntry(entryType).isEmpty())
+                    if (!option.getEntry(entryType).isPresent())
                         return;
                     option.removeEntry(entryType);
                 } else {
@@ -227,12 +227,14 @@ public class GuiSignalBox extends GuiBase {
     private void tileNormal(final UISignalBoxRendering rendering, final Point tile,
             final int mouse) {
         if (mouse == MouseEvent.RIGHT_MOUSE) {
-            this.container.grid.getNodeChecked(tile).ifPresentOrElse(this::openNodeShortcuts,
-                    () -> {
-                        this.helpPage.setShowHelpPage(false);
-                        rendering.clearSelection();
-                        this.lastTile = null;
-                    });
+            final Optional<SignalBoxNode> node = this.container.grid.getNodeChecked(tile);
+            if (node.isPresent()) {
+                openNodeShortcuts(node.get());
+            } else {
+                this.helpPage.setShowHelpPage(false);
+                rendering.clearSelection();
+                this.lastTile = null;
+            }
             return;
         }
         rendering.clearSelection();
@@ -379,7 +381,7 @@ public class GuiSignalBox extends GuiBase {
 
         bottomRow.add(GuiElements.createSpacerV(20));
         final String text = I18Wrapper.format("gui.signalbox.return");
-        final Font font = Minecraft.getInstance().font;
+        final FontRenderer font = Minecraft.getInstance().font;
         bottomRow.add(GuiElements.createButton(text, font.width(text) + 8,
                 e -> initializeFieldUsage(mainButton)));
         lowerEntity.add(new UIClickable(e -> initializeFieldUsage(mainButton), 1));

@@ -1,7 +1,8 @@
 package com.troblecodings.signals.enums;
 
-import com.troblecodings.signals.guis.UISignalBoxProfile.OperationModeSettings;
 import java.util.function.Function;
+
+import com.troblecodings.signals.guis.UISignalBoxProfile.OperationModeSettings;
 
 public enum EnumPathUsage {
 

@@ -18,9 +18,9 @@ import com.troblecodings.signals.tileentitys.SignalTileEntity;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.network.NetworkEvent.ServerCustomPayloadEvent;
 
@@ -41,8 +41,8 @@ public class ClientSignalStateHandler implements INetworkSync {
     @Override
     public void deserializeClient(final ReadBuffer buffer) {
         final Minecraft mc = Minecraft.getInstance();
-        mc.doRunTask(() -> {
-            final ClientLevel level = mc.level;
+        mc.submit(() -> {
+            final ClientWorld level = mc.level;
             final BlockPos signalPos = buffer.getBlockPos();
             final StateInfo stateInfo = new StateInfo(level, signalPos);
             final int signalID = buffer.getInt();
@@ -66,7 +66,7 @@ public class ClientSignalStateHandler implements INetworkSync {
                 return;
             final long startTime = Calendar.getInstance().getTimeInMillis();
             SERVICE.execute(() -> {
-                BlockEntity entity;
+                TileEntity entity;
                 while ((entity = level.getBlockEntity(signalPos)) == null) {
                     final long currentTime = Calendar.getInstance().getTimeInMillis();
                     if (currentTime - startTime >= 5000)

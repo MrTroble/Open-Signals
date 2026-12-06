@@ -26,24 +26,24 @@ import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.network.PacketBuffer;
+import net.minecraft.network.play.client.CCustomPayloadPacket;
+import net.minecraft.network.play.server.SCustomPayloadPlayPacket;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.world.ChunkWatchEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.network.NetworkEvent.ClientCustomPayloadEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.event.EventNetworkChannel;
+import net.minecraftforge.fml.network.NetworkEvent.ClientCustomPayloadEvent;
+import net.minecraftforge.fml.network.NetworkRegistry;
+import net.minecraftforge.fml.network.event.EventNetworkChannel;
 
 public final class MonitorNetworkHandler implements IChunkLoadable {
 
@@ -73,7 +73,7 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
     }
 
     public static void registerMonitorToBox(final MonitorTileEntity tile,
-            final @Nullable Player player) {
+            final @Nullable PlayerEntity player) {
         final StateInfo signalBoxInfo = tile.getStateInfo();
         final SignalBoxNetworkHandler network = getNetworkFromSignalBox(signalBoxInfo);
         if (network == null)
@@ -106,11 +106,11 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
 
     @SubscribeEvent
     public static void onChunkWatch(final ChunkWatchEvent.Watch event) {
-        final ServerLevel world = event.getWorld();
+        final ServerWorld world = event.getWorld();
         if (world.isClientSide)
             return;
-        final LevelChunk chunk = (LevelChunk) world.getChunk(event.getPos().getWorldPosition());
-        final Player player = event.getPlayer();
+        final Chunk chunk = (Chunk) world.getChunk(event.getPos().getWorldPosition());
+        final PlayerEntity player = event.getPlayer();
         ImmutableMap.copyOf(chunk.getBlockEntities()).forEach((pos, tile) -> {
             if (tile instanceof MonitorTileEntity) {
                 sendTileData((MonitorTileEntity) tile, ImmutableList.of(player));
@@ -121,10 +121,10 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
 
     @SubscribeEvent
     public static void onChunkUnWatch(final ChunkWatchEvent.UnWatch event) {
-        final ServerLevel world = event.getWorld();
+        final ServerWorld world = event.getWorld();
         if (world.isClientSide)
             return;
-        final LevelChunk chunk = (LevelChunk) world.getChunk(event.getPos().getWorldPosition());
+        final Chunk chunk = (Chunk) world.getChunk(event.getPos().getWorldPosition());
         ImmutableMap.copyOf(chunk.getBlockEntities()).forEach((pos, tile) -> {
             if (tile instanceof MonitorTileEntity) {
                 deregisterMonitorFromBox((MonitorTileEntity) tile);
@@ -133,7 +133,7 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
     }
 
     private static SignalBoxNetworkHandler getNetworkFromSignalBox(final StateInfo info) {
-        final BlockEntity tile = info.world.getBlockEntity(info.pos);
+        final TileEntity tile = info.world.getBlockEntity(info.pos);
         if (tile == null || !(tile instanceof SignalBoxTileEntity))
             return null;
         final SignalBoxTileEntity signalTile = (SignalBoxTileEntity) tile;
@@ -141,7 +141,7 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
     }
 
     public static void sendTileData(final MonitorTileEntity tile,
-            final List<? extends Player> list) {
+            final List<? extends PlayerEntity> list) {
         final WriteBuffer buffer = new WriteBuffer();
         buffer.putBlockPos(tile.getBlockPos());
         buffer.putByte(NETWORK_TILE_DATA);
@@ -153,7 +153,8 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
         list.forEach(player -> sendTo(player, buffer.getBuildedBuffer()));
     }
 
-    private static void sendInitGridUpdate(final MonitorTileEntity tile, final Player player) {
+    private static void sendInitGridUpdate(final MonitorTileEntity tile,
+            final PlayerEntity player) {
         final SignalBoxNetworkHandler network = getNetworkFromSignalBox(tile.getStateInfo());
         if (network == null)
             return;
@@ -184,7 +185,7 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static void sendPathwayRequest(final Level world, final BlockPos signalBoxPos,
+    public static void sendPathwayRequest(final World world, final BlockPos signalBoxPos,
             final Point p1, final Point p2, final PathType type) {
         if (!world.isClientSide)
             return;
@@ -197,22 +198,23 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
         sendTo(Minecraft.getInstance().player, buffer.getBuildedBuffer());
     }
 
-    private static void sendTo(final Player player, final ByteBuffer buf) {
-        final FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.copiedBuffer(buf.position(0)));
-        if (player instanceof ServerPlayer) {
-            final ServerPlayer server = (ServerPlayer) player;
-            server.connection.send(new ClientboundCustomPayloadPacket(channelName, buffer));
+    private static void sendTo(final PlayerEntity player, final ByteBuffer buf) {
+        final PacketBuffer buffer =
+                new PacketBuffer(Unpooled.copiedBuffer((ByteBuffer) buf.position(0)));
+        if (player instanceof ServerPlayerEntity) {
+            final ServerPlayerEntity server = (ServerPlayerEntity) player;
+            server.connection.send(new SCustomPayloadPlayPacket(channelName, buffer));
         } else {
             final Minecraft mc = Minecraft.getInstance();
-            mc.getConnection().send(new ServerboundCustomPayloadPacket(channelName, buffer));
+            mc.getConnection().send(new CCustomPayloadPacket(channelName, buffer));
         }
     }
 
     @SubscribeEvent
     public void clientEvent(final ClientCustomPayloadEvent event) {
-        final ServerPlayer player = event.getSource().get().getSender();
-        final Level world = player.level;
-        if (!(world instanceof ServerLevel))
+        final ServerPlayerEntity player = event.getSource().get().getSender();
+        final World world = player.level;
+        if (!(world instanceof ServerWorld))
             return;
         final ReadBuffer buffer = new ReadBuffer(event.getPayload().nioBuffer());
         final BlockPos signalBoxPos = buffer.getBlockPos();
@@ -220,7 +222,7 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
         final Point p2 = Point.of(buffer);
         final PathType type = buffer.getEnumValue(PathType.class);
 
-        loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerLevel) world, signalBoxPos,
+        loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerWorld) world, signalBoxPos,
                 (tile, chunk) -> {
                     final SignalBoxGrid grid = tile.getSignalBoxGrid();
                     final PathwayRequestResult request = grid.requestWay(p1, p2, type);
@@ -237,7 +239,7 @@ public final class MonitorNetworkHandler implements IChunkLoadable {
     }
 
     private static void sendResponseToClient(final PathwayRequestResult result,
-            final ServerPlayer player, final byte mode) {
+            final ServerPlayerEntity player, final byte mode) {
         final WriteBuffer buffer = new WriteBuffer();
         buffer.putBlockPos(BlockPos.ZERO);
         buffer.putByte(mode);

@@ -1,25 +1,24 @@
 package com.troblecodings.signals.tileentitys;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.matrix.MatrixStack;
 import com.troblecodings.signals.core.RenderAnimationInfo;
 
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.IRenderTypeBuffer;
+import net.minecraft.client.renderer.tileentity.TileEntityRenderer;
+import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 
-public class MonitorSpecialRenderer implements BlockEntityRenderer<MonitorTileEntity> {
+public class MonitorSpecialRenderer extends TileEntityRenderer<MonitorTileEntity> {
 
-    private final BlockEntityRendererProvider.Context context;
-
-    public MonitorSpecialRenderer(final BlockEntityRendererProvider.Context context) {
-        this.context = context;
+    public MonitorSpecialRenderer(final TileEntityRendererDispatcher dispatcher) {
+        super(dispatcher);
     }
 
     @Override
-    public void render(final MonitorTileEntity tile, final float tick, final PoseStack poseStack,
-            final MultiBufferSource source, final int rand1, final int rand2) {
-        tile.render(new RenderAnimationInfo(poseStack, context.getBlockRenderDispatcher(), source,
-                rand1, rand2, tick));
+    public void render(final MonitorTileEntity tile, final float tick, final MatrixStack stack,
+            final IRenderTypeBuffer source, final int rand1, final int rand2) {
+        tile.render(new RenderAnimationInfo(stack, Minecraft.getInstance().getBlockRenderer(),
+                source, rand1, rand2, tick));
     }
 
 }

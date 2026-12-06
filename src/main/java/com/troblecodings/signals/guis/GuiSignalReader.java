@@ -29,11 +29,11 @@ import com.troblecodings.signals.models.SignalCustomModel;
 import com.troblecodings.signals.parser.interm.LogicalSymbols;
 import com.troblecodings.signals.tileentitys.SignalReaderTileEntity;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.renderer.model.BakedQuad;
+import net.minecraft.client.renderer.model.IBakedModel;
+import net.minecraft.util.Direction;
 import net.minecraftforge.client.model.data.EmptyModelData;
 
 public class GuiSignalReader extends GuiBase {
@@ -99,7 +99,7 @@ public class GuiSignalReader extends GuiBase {
     private void addSideSelection(final UIEntity sideSelection, final UIEntity propertyList) {
         final Minecraft mc = Minecraft.getInstance();
         final BlockState state = OSBlocks.SIGNALREADER.defaultBlockState();
-        final BakedModel model = mc.getBlockRenderer().getBlockModel(state);
+        final IBakedModel model = mc.getBlockRenderer().getBlockModel(state);
         final UIEnumerable toggle = new UIEnumerable(Direction.values().length, "Face");
         toggle.setOnChange(e -> {
             final Direction faceing = Direction.values()[e];

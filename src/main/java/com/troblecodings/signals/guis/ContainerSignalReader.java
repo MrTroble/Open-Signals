@@ -21,8 +21,8 @@ import com.troblecodings.signals.handler.SignalStateInfo;
 import com.troblecodings.signals.parser.interm.LogicalSymbols;
 import com.troblecodings.signals.tileentitys.SignalReaderTileEntity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.util.Direction;
+import net.minecraft.util.math.BlockPos;
 
 public class ContainerSignalReader extends ContainerBase {
 

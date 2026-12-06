@@ -20,17 +20,17 @@ import com.troblecodings.signals.blocks.Monitor;
 import com.troblecodings.signals.models.ModelInfoWrapper;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.audio.SimpleSound;
+import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.util.Direction;
+import net.minecraft.util.SoundEvents;
 import net.minecraftforge.client.model.data.EmptyModelData;
 
 public class GuiMonitorSelection extends GuiBase {
 
     private static final ModelInfoWrapper EMPTY_WRAPPER =
             new ModelInfoWrapper(EmptyModelData.INSTANCE);
-    private static final SoundManager HANDLER = Minecraft.getInstance().getSoundManager();
+    private static final SoundHandler HANDLER = Minecraft.getInstance().getSoundManager();
     private static final int BACKGROUND_COLOR = 0xFF8B8B8B;
 
     private final UIMultiBlockRender renderer = new UIMultiBlockRender(25, -5.5f);
@@ -166,7 +166,7 @@ public class GuiMonitorSelection extends GuiBase {
         }
         entity.add(button);
         entity.add(new UIClickable(consumer.andThen(
-                e -> HANDLER.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)))));
+                e -> HANDLER.play(SimpleSound.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)))));
         return entity;
 
     }

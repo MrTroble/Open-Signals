@@ -18,7 +18,7 @@ import com.troblecodings.signals.handler.ClientNameHandler;
 import com.troblecodings.signals.init.OSBlocks;
 import com.troblecodings.signals.tileentitys.RedstoneIOTileEntity;
 
-import net.minecraft.world.level.block.Block;
+import net.minecraft.block.Block;
 
 public class NamableGui extends GuiBase {
 

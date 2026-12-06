@@ -63,7 +63,7 @@ public final class SignalStateHandler implements INetworkSync {
     private static final ExecutorService THREAD_SERVICE = Executors.newCachedThreadPool();
     private static final Map<SignalStateInfo, Map<SEProperty, String>> CURRENTLY_LOADED_STATES =
             new HashMap<>();
-    private static final Map<Level, SignalStateFileV2> ALL_LEVEL_FILES = new HashMap<>();
+    private static final Map<World, SignalStateFileV2> ALL_LEVEL_FILES = new HashMap<>();
     private static final Map<SignalStateInfo, List<LoadHolder<?>>> SIGNAL_COUNTER = new HashMap<>();
     private static final Map<SignalStateInfo, List<SignalStateListener>> ALL_LISTENERS =
             new HashMap<>();
@@ -267,7 +267,7 @@ public final class SignalStateHandler implements INetworkSync {
         if (states != null)
             return states;
         if (info.world.isClientSide)
-            return Map.of();
+            return ImmutableMap.of();
         return readAndSerialize(info);
     }
 
@@ -472,7 +472,7 @@ public final class SignalStateHandler implements INetworkSync {
     }
 
     private static void sendTo(final SignalStateInfo info, final Map<SEProperty, String> properties,
-            final @Nullable Player player, final ChangedState state) {
+            final @Nullable PlayerEntity player, final ChangedState state) {
         if (player == null) {
             sendToAll(info, properties, state);
         } else {
@@ -481,7 +481,7 @@ public final class SignalStateHandler implements INetworkSync {
     }
 
     private static void sendToPlayer(final SignalStateInfo stateInfo,
-            final Map<SEProperty, String> properties, final Player player,
+            final Map<SEProperty, String> properties, final PlayerEntity player,
             final ChangedState state) {
         if (properties == null || properties.isEmpty())
             return;

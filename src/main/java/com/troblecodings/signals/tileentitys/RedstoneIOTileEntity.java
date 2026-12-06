@@ -7,6 +7,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import com.google.common.collect.ImmutableList;
 import com.troblecodings.core.NBTWrapper;
@@ -53,10 +54,10 @@ public class RedstoneIOTileEntity extends SyncableTileEntity implements ISyncabl
 
     @Override
     public void saveWrapper(final NBTWrapper wrapper) {
-        wrapper.putList(LINKED_LIST,
-                linkedPositions.stream().map(NBTWrapper::getBlockPosWrapper).toList());
-        wrapper.putList(LINKED_SIGNAL_CONTROLLER,
-                linkedSignalController.stream().map(NBTWrapper::getBlockPosWrapper).toList());
+        wrapper.putList(LINKED_LIST, linkedPositions.stream().map(NBTWrapper::getBlockPosWrapper)
+                .collect(Collectors.toList()));
+        wrapper.putList(LINKED_SIGNAL_CONTROLLER, linkedSignalController.stream()
+                .map(NBTWrapper::getBlockPosWrapper).collect(Collectors.toList()));
         wrapper.putInteger(RESET_DELAY, resetDelay);
         wrapper.putInteger(BLOCKING_DELAY, blockingDelay);
     }
@@ -75,7 +76,7 @@ public class RedstoneIOTileEntity extends SyncableTileEntity implements ISyncabl
 
     private ScheduledFuture<?> resetTask;
     private final Consumer<RedstoneUpdatePacket> updateSignalBoxes = (packet) -> linkedPositions
-            .forEach(pos -> loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerLevel) level, pos,
+            .forEach(pos -> loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerWorld) level, pos,
                     (tile, _u) -> tile.getSignalBoxGrid().updateInput(packet)));
 
     private void sendInputChanged(final RedstoneUpdatePacket packet) {

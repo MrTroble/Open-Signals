@@ -15,14 +15,14 @@ import com.troblecodings.signals.OpenSignalsMain;
 import com.troblecodings.signals.guis.UISignalBoxRendering.BoxEntity;
 import com.troblecodings.signals.guis.UISignalBoxRendering.SelectionType;
 
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.entity.player.PlayerEntity;
 
 public class GuiPathwayRequester extends GuiBase {
 
     private static final int SELECTION_COLOR = 0xFF00FF00;
 
     private final ContainerPathwayRequester container;
-    private final Player player;
+    private final PlayerEntity player;
 
     public GuiPathwayRequester(final GuiInfo info) {
         super(info);

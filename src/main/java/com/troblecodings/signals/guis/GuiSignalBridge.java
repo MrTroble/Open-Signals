@@ -9,8 +9,8 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import com.google.common.collect.Maps;
-import com.mojang.math.Quaternion;
 import com.troblecodings.core.I18Wrapper;
+import com.troblecodings.core.QuaternionWrapper;
 import com.troblecodings.core.VectorWrapper;
 import com.troblecodings.core.WriteBuffer;
 import com.troblecodings.guilib.ecs.DrawUtil.NamedEnumIntegerable;
@@ -50,11 +50,11 @@ import com.troblecodings.signals.signalbox.Point;
 import com.troblecodings.signals.signalbridge.SignalBridgeBasicBlock;
 import com.troblecodings.signals.signalbridge.SignalBridgeBuilder;
 
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Direction.Axis;
-import net.minecraft.core.Direction.AxisDirection;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Direction;
+import net.minecraft.util.Direction.Axis;
+import net.minecraft.util.Direction.AxisDirection;
 
 public class GuiSignalBridge extends GuiBase {
 
@@ -73,7 +73,7 @@ public class GuiSignalBridge extends GuiBase {
     private final Map<SignalBridgeBasicBlock, UIEntity> blockForEntity = new HashMap<>();
     private final Map<String, UIEntity> signalNameForEntity = new HashMap<>();
     private final ContainerSignalBridge container;
-    private final Player player;
+    private final PlayerEntity player;
     private final PreviewSideBar previewSidebar = new PreviewSideBar(-5);
     private final SignalBridgeRenderData renderData;
     private final UIEntity signalPropertiesList = new UIEntity();
@@ -359,7 +359,7 @@ public class GuiSignalBridge extends GuiBase {
                         nameEntity.add(createSpacerLine(GuiElements
                                 .createButton(I18Wrapper.format("gui.signalbridge.create"), e1 -> {
                                     final String signalName = textInput.getText();
-                                    if (signalName.isBlank()
+                                    if (signalName.isEmpty()
                                             || container.allSignals.containsKey(signalName)) {
                                         infoEntity.add(getCenterdXLabel(
                                                 I18Wrapper.format("gui.signalbridge.namenotvalid"),
@@ -502,7 +502,7 @@ public class GuiSignalBridge extends GuiBase {
                         nameEntity.add(createSpacerLine(GuiElements
                                 .createButton(I18Wrapper.format("gui.signalbridge.rename"), e1 -> {
                                     final String signalName = textInput.getText();
-                                    if (signalName.isBlank()
+                                    if (signalName.isEmpty()
                                             || container.allSignals.containsKey(signalName)) {
                                         infoEntity.add(getCenterdXLabel(
                                                 I18Wrapper.format("gui.signalbridge.namenotvalid"),
@@ -724,9 +724,8 @@ public class GuiSignalBridge extends GuiBase {
         preview.add(new UIScale(previewScale, previewScale, previewScale));
 
         if (enableRotation) {
-            preview.add(new UIDrag(
-                    (x, y) -> renderer.updateRotation(Quaternion.fromXYZ(0, (float) x * 0.1f, 0)),
-                    1));
+            preview.add(new UIDrag((x, y) -> renderer
+                    .updateRotation(QuaternionWrapper.fromXYZ(0, (float) x * 0.1f, 0)), 1));
         }
 
         preview.add(new UIScissor());
