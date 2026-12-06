@@ -28,6 +28,7 @@ import com.troblecodings.signals.guis.UISignalBoxRendering;
 import com.troblecodings.signals.guis.UISignalBoxRendering.SelectionType;
 import com.troblecodings.signals.handler.ClientMonitorNetworkHandler;
 import com.troblecodings.signals.handler.MonitorNetworkHandler;
+import com.troblecodings.signals.init.OSItems;
 import com.troblecodings.signals.network.SignalBoxNetworkHandler;
 import com.troblecodings.signals.network.SignalBoxNetworkMode;
 import com.troblecodings.signals.network.SignalBoxNetworkReader;
@@ -187,8 +188,8 @@ public class MonitorTileEntity extends SyncableTileEntity
     @Override
     public boolean link(final BlockPos pos, final CompoundNBT tag) {
         @SuppressWarnings("deprecation")
-        final Block block = Registry.BLOCK.get(
-                new ResourceLocation(OpenSignalsMain.MODID, tag.getString(pos.toShortString())));
+        final Block block = Registry.BLOCK.get(new ResourceLocation(OpenSignalsMain.MODID,
+                tag.getString(OSItems.readStringFromPos(pos))));
         if (block instanceof SignalBox) {
             linkedSignalBox = pos;
             MonitorNetworkHandler.registerMonitorToBox(this);

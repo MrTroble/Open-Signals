@@ -23,6 +23,7 @@ import com.troblecodings.signals.core.TileEntityInfo;
 import com.troblecodings.signals.enums.ChangedState;
 import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.handler.SignalStateInfo;
+import com.troblecodings.signals.init.OSItems;
 import com.troblecodings.signals.parser.interm.LogicalSymbols;
 
 import net.minecraft.block.Block;
@@ -229,8 +230,8 @@ public class SignalReaderTileEntity extends SyncableTileEntity implements ILinka
     @Override
     public boolean link(final BlockPos pos, final CompoundNBT tag) {
         @SuppressWarnings("deprecation")
-        final Block block = Registry.BLOCK.get(
-                new ResourceLocation(OpenSignalsMain.MODID, tag.getString(pos.toShortString())));
+        final Block block = Registry.BLOCK.get(new ResourceLocation(OpenSignalsMain.MODID,
+                tag.getString(OSItems.readStringFromPos(pos))));
         if (block instanceof Signal) {
             signal = (Signal) block;
             signalPos = pos;

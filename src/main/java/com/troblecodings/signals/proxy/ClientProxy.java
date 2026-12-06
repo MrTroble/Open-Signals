@@ -35,10 +35,10 @@ import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 import com.troblecodings.signals.tileentitys.SignalSpecialRenderer;
 import com.troblecodings.signals.tileentitys.SignalTileEntity;
 
+import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.tileentity.TileEntityType;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.model.ModelLoaderRegistry;
-import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent;
 
@@ -70,12 +70,12 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preinit(final FMLCommonSetupEvent event) {
         super.preinit(event);
-
-        ClientRegistry.bindTileEntityRenderer(
+        TileEntityRendererDispatcher.instance.setSpecialRendererInternal(
                 (TileEntityType<SignalTileEntity>) BasicBlock.BLOCK_ENTITYS.get(Signal.SUPPLIER),
-                SignalSpecialRenderer::new);
-        ClientRegistry
-                .bindTileEntityRenderer((TileEntityType<MonitorTileEntity>) BasicBlock.BLOCK_ENTITYS
-                        .get(MonitorTEBlock.SUPPLIER), MonitorSpecialRenderer::new);
+                new SignalSpecialRenderer(TileEntityRendererDispatcher.instance));
+        TileEntityRendererDispatcher.instance.setSpecialRendererInternal(
+                (TileEntityType<MonitorTileEntity>) BasicBlock.BLOCK_ENTITYS
+                        .get(MonitorTEBlock.SUPPLIER),
+                new MonitorSpecialRenderer(TileEntityRendererDispatcher.instance));
     }
 }

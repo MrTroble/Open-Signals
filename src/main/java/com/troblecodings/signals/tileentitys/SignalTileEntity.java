@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import javax.annotation.Nonnull;
+
 import com.google.common.collect.ImmutableMap;
 import com.troblecodings.core.NBTWrapper;
 import com.troblecodings.core.interfaces.NamableWrapper;
@@ -20,6 +22,7 @@ import com.troblecodings.signals.core.TileEntityInfo;
 import com.troblecodings.signals.handler.ClientSignalStateHandler;
 import com.troblecodings.signals.handler.SignalStateHandler;
 import com.troblecodings.signals.handler.SignalStateInfo;
+import com.troblecodings.signals.models.ModelInfoWrapper;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.PlayerEntity;
@@ -28,6 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.model.data.IModelData;
 
 public class SignalTileEntity extends SyncableTileEntity implements NamableWrapper, ISyncable {
 
@@ -105,12 +109,10 @@ public class SignalTileEntity extends SyncableTileEntity implements NamableWrapp
     public void addLinkedSignalReader(final BlockPos pos) {
         if (!linkedPositions.contains(pos)) {
             linkedPositions.add(pos);
-            System.out.println("Adding " + pos);
         }
     }
 
     public void removeLinkedSignalReader(final BlockPos pos) {
-        System.out.println("Removeing " + pos);
         linkedPositions.remove(pos);
     }
 
@@ -143,6 +145,11 @@ public class SignalTileEntity extends SyncableTileEntity implements NamableWrapp
         }
         handler.updateStates(newProperties, wasEmpty);
         super.requestModelDataUpdate();
+    }
+
+    @Override
+    public @Nonnull IModelData getModelData() {
+        return new ModelInfoWrapper(properties);
     }
 
     @Override
