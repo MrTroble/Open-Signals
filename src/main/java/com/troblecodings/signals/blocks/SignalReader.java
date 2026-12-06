@@ -7,18 +7,18 @@ import com.troblecodings.signals.core.TileEntitySupplierWrapper;
 import com.troblecodings.signals.init.OSItems;
 import com.troblecodings.signals.tileentitys.SignalReaderTileEntity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockRayTraceResult;
+import net.minecraft.world.IBlockReader;
+import net.minecraft.world.World;
 
 public class SignalReader extends BasicBlock {
 
@@ -34,28 +34,28 @@ public class SignalReader extends BasicBlock {
     }
 
     @Override
-    public int getSignal(final BlockState state, final BlockGetter getter, final BlockPos pos,
+    public int getSignal(final BlockState state, final IBlockReader getter, final BlockPos pos,
             final Direction direction) {
         return getDirectSignal(state, getter, pos, direction);
     }
 
     @Override
-    public int getDirectSignal(final BlockState state, final BlockGetter getter, final BlockPos pos,
-            final Direction direction) {
+    public int getDirectSignal(final BlockState state, final IBlockReader getter,
+            final BlockPos pos, final Direction direction) {
         final SignalReaderTileEntity tile = (SignalReaderTileEntity) getter.getBlockEntity(pos);
         return tile.enableRedstoneForDirection(direction.getOpposite()) ? 15 : 0;
     }
 
     @Override
-    public InteractionResult use(final BlockState state, final Level worldIn, final BlockPos pos,
-            final Player playerIn, final InteractionHand hand, final BlockHitResult hit) {
-        final Item item = playerIn.getItemInHand(InteractionHand.MAIN_HAND).getItem();
+    public ActionResultType use(final BlockState state, final World worldIn, final BlockPos pos,
+            final PlayerEntity playerIn, final Hand hand, final BlockRayTraceResult hit) {
+        final Item item = playerIn.getItemInHand(Hand.MAIN_HAND).getItem();
         if (!(item.equals(OSItems.LINKING_TOOL) || item.equals(OSItems.MULTI_LINKING_TOOL))) {
             OpenSignalsMain.handler.invokeGui(SignalReader.class, playerIn, worldIn, pos,
                     "signalreader");
-            return InteractionResult.SUCCESS;
+            return ActionResultType.SUCCESS;
         }
-        return InteractionResult.FAIL;
+        return ActionResultType.FAIL;
     }
 
     @Override
@@ -69,9 +69,9 @@ public class SignalReader extends BasicBlock {
     }
 
     @Override
-    public void playerWillDestroy(final Level world, final BlockPos pos, final BlockState state,
-            final Player player) {
-        final BlockEntity tile = world.getBlockEntity(pos);
+    public void playerWillDestroy(final World world, final BlockPos pos, final BlockState state,
+            final PlayerEntity player) {
+        final TileEntity tile = world.getBlockEntity(pos);
         if (tile instanceof SignalReaderTileEntity) {
             ((SignalReaderTileEntity) tile).onBlockDestroy();
         }

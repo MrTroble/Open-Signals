@@ -37,14 +37,15 @@ public class ContainerPlacementtool extends ContainerBase {
         sendItemProperties(info.player);
     }
 
-    private void sendItemProperties(final Player player) {
+    private void sendItemProperties(final PlayerEntity player) {
         final ItemStack stack = player.getMainHandItem();
         final Placementtool tool = (Placementtool) stack.getItem();
         final NBTWrapper wrapper = NBTWrapper.getOrCreateWrapper(stack);
         final int signalID = wrapper.getInteger(Placementtool.BLOCK_TYPE_ID);
         signal = tool.getObjFromID(signalID);
         final List<SEProperty> properties = signal.getProperties().stream()
-                .filter(property -> wrapper.contains(property.getName())).toList();
+                .filter(property -> wrapper.contains(property.getName()))
+                .collect(Collectors.toList());
         final WriteBuffer buffer = new WriteBuffer();
         final List<Byte> propertiesToSend = new ArrayList<>();
         for (int i = 0; i < properties.size(); i++) {

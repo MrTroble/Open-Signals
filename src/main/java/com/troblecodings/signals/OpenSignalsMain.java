@@ -62,6 +62,7 @@ public class OpenSignalsMain {
 
     public static CommonProxy proxy =
             DistExecutor.safeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
+    private static Logger log = null;
     public static GuiHandler handler = null;
     public static NetworkHandler network = null;
     public static ContentPackHandler contentPacks = null;

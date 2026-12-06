@@ -43,7 +43,6 @@ import com.troblecodings.signals.handler.ClientSignalStateHandler;
 import com.troblecodings.signals.init.OSBlocks;
 import com.troblecodings.signals.models.SignalCustomModel;
 
-import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
@@ -121,6 +120,7 @@ public class GuiSignalController extends GuiBase {
                     previewRedstone.addToRenderNormal(property,
                             property.getParent().getIDFromValue(value));
                 });
+
         properties.forEach((property, value) -> {
             final JsonEnum enumJson = property.getParent();
             previewRedstone.addToRenderNormal(property, enumJson.getIDFromValue(value));
@@ -603,6 +603,7 @@ public class GuiSignalController extends GuiBase {
         ClientSignalStateHandler.getClientStates(new StateInfo(mc.level, controller.getPos()))
                 .forEach((property, value) -> previewSidebar.addToRenderNormal(property,
                         property.getParent().getIDFromValue(value)));
+
         final Map<SEProperty, String> map = this.controller.getProperties();
         if (map == null)
             return;
@@ -617,7 +618,6 @@ public class GuiSignalController extends GuiBase {
                 }
             }, index));
             previewSidebar.addToRenderNormal(property, index);
-
         });
         previewSidebar.update(controller.getSignal());
     }

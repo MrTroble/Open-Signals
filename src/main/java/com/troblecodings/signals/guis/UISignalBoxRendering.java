@@ -12,12 +12,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.util.TriConsumer;
-import org.lwjgl.opengl.GL11;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.troblecodings.core.QuaternionWrapper;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.math.Quaternion;
 import com.troblecodings.guilib.ecs.entitys.BufferWrapper;
 import com.troblecodings.guilib.ecs.entitys.DrawInfo;
 import com.troblecodings.guilib.ecs.entitys.UIComponent;
@@ -43,9 +44,8 @@ import com.troblecodings.signals.signalbox.SignalBoxNode;
 import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.Rotation;
+import net.minecraft.client.gui.Font;
+import net.minecraft.world.level.block.Rotation;
 
 public class UISignalBoxRendering extends UIComponent {
 
@@ -156,13 +156,11 @@ public class UISignalBoxRendering extends UIComponent {
         render.forEach((set, rInfo) -> {
             info.push();
             info.depthOn();
-            info.alphaOn();
             info.translate(HALF_TILE, HALF_TILE, 0);
-            info.rotate(QuaternionWrapper.fromXYZ(0, 0,
+            info.rotate(Quaternion.fromXYZ(0, 0,
                     set.rotation.ordinal() * UIRotate.PERPENDICULAR_ANGLE));
             info.translate(-HALF_TILE, -HALF_TILE, set.mode.depthFunc.apply(rInfo.state));
             rInfo.component.accept(info);
-            info.alphaOff();
             info.pop();
         });
     }
@@ -257,7 +255,7 @@ public class UISignalBoxRendering extends UIComponent {
         nodeLabeling.forEach((point, label) -> renderText(info, point, Rotation.NONE, label,
                 (TILE_WIDTH - font.lineHeight) / 2 - 5, (TILE_WIDTH - font.width(label) + 4) / 2,
                 0xFFFFFFFF, 0.7f));
-        RenderSystem.blendColor(1, 1, 1, 1);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
     private void renderText(final DrawInfo info, final Point point, final Rotation rot,
@@ -268,8 +266,7 @@ public class UISignalBoxRendering extends UIComponent {
         info.translate(TILE_WIDTH * point.getX(), TILE_WIDTH * point.getY(), 10);
         if (!rot.equals(Rotation.NONE)) {
             info.translate(HALF_TILE, HALF_TILE, 0);
-            info.rotate(
-                    QuaternionWrapper.fromXYZ(0, 0, rot.ordinal() * UIRotate.PERPENDICULAR_ANGLE));
+            info.rotate(Quaternion.fromXYZ(0, 0, rot.ordinal() * UIRotate.PERPENDICULAR_ANGLE));
             info.translate(-HALF_TILE, -HALF_TILE, 0);
         }
         info.scale(scale, scale, scale);
@@ -284,8 +281,7 @@ public class UISignalBoxRendering extends UIComponent {
         info.alphaOn();
         info.blendOn();
         info.applyColor();
-        final BufferWrapper wrapper =
-                info.builder(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
+        final BufferWrapper wrapper = info.builder(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         wrapper.quad(0, TILE_WIDTH, 0, TILE_WIDTH, c.color);
         info.end();
         info.pop();

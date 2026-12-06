@@ -97,7 +97,7 @@ public class LinkedPositions {
         return ImmutableMap.copyOf(signals);
     }
 
-    public void unlink(final BlockPos tilePos, final Level world) {
+    public void unlink(final BlockPos tilePos, final World world) {
         if (world.isClientSide)
             return;
         final List<SignalStateLoadHoler> signalsToUnload = new ArrayList<>();

@@ -17,8 +17,8 @@ import com.troblecodings.signals.signalbox.debug.SignalBoxFactory;
 import com.troblecodings.signals.tileentitys.IChunkLoadable;
 import com.troblecodings.signals.tileentitys.TrainNumberTileEntity;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 public class ContainerTrainNumber extends ContainerBase implements IChunkLoadable {
 
@@ -45,7 +45,7 @@ public class ContainerTrainNumber extends ContainerBase implements IChunkLoadabl
         final AtomicReference<SignalBoxGrid> grid = new AtomicReference<>(
                 SignalBoxHandler.getGrid(new StateInfo(info.world, linkedPos)));
         if (grid.get() == null) {
-            loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerWorld) info.world, linkedPos,
+            loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerLevel) info.world, linkedPos,
                     (boxTile, _u) -> grid.set(boxTile.getSignalBoxGrid()));
         }
         if (grid.get() == null)

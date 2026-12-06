@@ -20,7 +20,7 @@ import com.troblecodings.guilib.ecs.entitys.transform.UIIndependentTranslate;
 import com.troblecodings.guilib.ecs.entitys.transform.UIRotate;
 import com.troblecodings.signals.enums.EnumGuiMode;
 
-import net.minecraft.util.Rotation;
+import net.minecraft.world.level.block.Rotation;
 
 public class UIMenu extends UIComponentEntity {
 
@@ -120,9 +120,8 @@ public class UIMenu extends UIComponentEntity {
         super.keyEvent(event);
         if (event.typedChar == 'R' || event.typedChar == 'r') {
             this.rotation++;
-            if (this.rotation >= Rotation.values().length) {
+            if (this.rotation >= Rotation.values().length)
                 this.rotation = 0;
-            }
             consumer.accept(selection, rotation);
             rotate.setRotateZ(rotation * UIRotate.PERPENDICULAR_ANGLE);
         }

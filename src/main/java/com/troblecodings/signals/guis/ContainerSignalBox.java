@@ -34,7 +34,6 @@ import com.troblecodings.signals.network.SignalBoxNetworkHandler;
 import com.troblecodings.signals.network.SignalBoxNetworkHandler.SignalBoxNetworkListener;
 import com.troblecodings.signals.network.SignalBoxNetworkReader;
 import com.troblecodings.signals.properties.PredicatedPropertyBase.ConfigProperty;
-import com.troblecodings.signals.signalbox.MainSignalIdentifier;
 import com.troblecodings.signals.signalbox.MainSignalIdentifier.SignalState;
 import com.troblecodings.signals.signalbox.ModeSet;
 import com.troblecodings.signals.signalbox.Point;
@@ -46,17 +45,13 @@ import com.troblecodings.signals.signalbox.config.SignalConfig;
 import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.tileentitys.IChunkLoadable;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.util.math.BlockPos;
 
 public class ContainerSignalBox extends ContainerBase
         implements UIClientSync, IChunkLoadable, SignalBoxNetworkReader {
 
-    public SignalBoxGrid grid;
-    public SignalBoxTileEntity tile;
-    protected final Map<Point, List<MainSignalIdentifier>> greenSignals = new HashMap<>();
     protected final Map<BlockPos, List<SubsidiaryState>> possibleSubsidiaries = new HashMap<>();
     protected final Map<Point, Map<ModeSet, SubsidiaryState>> enabledSubsidiaryTypes =
             new HashMap<>();
@@ -67,7 +62,7 @@ public class ContainerSignalBox extends ContainerBase
     protected SignalBoxNetworkHandler network;
 
     private final Map<BlockPos, LinkType> posForType = new HashMap<>();
-    private Player player;
+    private PlayerEntity player;
     private SignalBoxNetworkListener listener;
 
     protected Consumer<SignalBoxNode> updateSignalState = (node) -> {
@@ -85,7 +80,6 @@ public class ContainerSignalBox extends ContainerBase
         super(info);
         if (!info.world.isClientSide) {
             this.tile = info.getTile();
-            this.grid = tile.getSignalBoxGrid();
             tile.add(this);
         }
     }
@@ -117,7 +111,7 @@ public class ContainerSignalBox extends ContainerBase
                     final AtomicReference<SignalBoxGrid> grid = new AtomicReference<>();
                     grid.set(SignalBoxHandler.getGrid(new StateInfo(info.world, entry.getKey())));
                     if (grid.get() == null) {
-                        loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerWorld) info.world,
+                        loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerLevel) info.world,
                                 entry.getKey(),
                                 (otherTile, _u) -> grid.set(otherTile.getSignalBoxGrid()));
                     }

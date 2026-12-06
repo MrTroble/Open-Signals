@@ -118,7 +118,6 @@ public class GuiTrainNumber extends GuiBase {
                         })));
         changeButton.add(new UIToolTip(I18Wrapper.format("gui.trainnumber.setpoint.desc")));
         inner.add(changeButton);
-
         inner.add(GuiElements.createSpacerV(5));
 
         inner.add(GuiElements

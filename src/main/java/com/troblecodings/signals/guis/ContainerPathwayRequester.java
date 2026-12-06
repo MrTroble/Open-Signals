@@ -17,8 +17,8 @@ import com.troblecodings.signals.signalbox.debug.SignalBoxFactory;
 import com.troblecodings.signals.tileentitys.IChunkLoadable;
 import com.troblecodings.signals.tileentitys.PathwayRequesterTileEntity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.server.ServerWorld;
 
 public class ContainerPathwayRequester extends ContainerBase implements IChunkLoadable {
 
@@ -49,7 +49,7 @@ public class ContainerPathwayRequester extends ContainerBase implements IChunkLo
             final AtomicReference<SignalBoxGrid> grid = new AtomicReference<>();
             grid.set(SignalBoxHandler.getGrid(new StateInfo(info.world, signalBoxPos)));
             if (grid.get() == null)
-                loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerWorld) info.world,
+                loadChunkAndGetTile(SignalBoxTileEntity.class, (ServerLevel) info.world,
                         signalBoxPos, (tile, _u) -> grid.set(tile.getSignalBoxGrid()));
             grid.get().writeNetwork(buffer);
         }

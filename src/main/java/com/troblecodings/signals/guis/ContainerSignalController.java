@@ -1,6 +1,5 @@
 package com.troblecodings.signals.guis;
 
-import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,10 +23,10 @@ import com.troblecodings.signals.tileentitys.IChunkLoadable;
 import com.troblecodings.signals.tileentitys.RedstoneIOTileEntity;
 import com.troblecodings.signals.tileentitys.SignalControllerTileEntity;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.Direction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 
 public class ContainerSignalController extends ContainerBase
         implements UIClientSync, IChunkLoadable {
@@ -121,8 +120,7 @@ public class ContainerSignalController extends ContainerBase
     }
 
     @Override
-    public void deserializeClient(final ByteBuffer bufIn) {
-        final ReadBuffer buffer = new ReadBuffer(bufIn);
+    public void deserializeClient(final ReadBuffer buffer) {
         linkedPos = buffer.getBlockPos();
         final int signalID = buffer.getInt();
         this.currentSignal = Signal.SIGNAL_IDS.get(signalID);
@@ -153,8 +151,7 @@ public class ContainerSignalController extends ContainerBase
     }
 
     @Override
-    public void deserializeServer(final ByteBuffer buf) {
-        final ReadBuffer buffer = new ReadBuffer(buf);
+    public void deserializeServer(final ReadBuffer buffer) {
         if (propertiesList == null) {
             propertiesList = getSignal().getProperties();
         }
@@ -295,14 +292,14 @@ public class ContainerSignalController extends ContainerBase
     }
 
     @Override
-    public PlayerEntity getPlayer() {
-        return getInfo().player;
+    public Player getPlayer() {
+        return info.player;
     }
 
     @Override
-    public boolean stillValid(final PlayerEntity playerIn) {
-        if (playerIn instanceof PlayerEntity) {
-            this.getInfo().player = playerIn;
+    public boolean stillValid(final Player playerIn) {
+        if (playerIn instanceof Player) {
+            info.player = playerIn;
         }
         return true;
     }

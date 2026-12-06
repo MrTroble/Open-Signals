@@ -20,7 +20,7 @@ public class RedstoneInput extends RedstoneIO {
         if (worldIn.hasNeighborSignal(pos)) {
             if (!state.getValue(RedstoneIO.POWER)) {
                 worldIn.setBlockAndUpdate(pos, state.setValue(RedstoneIO.POWER, true));
-                final BlockEntity entity = worldIn.getBlockEntity(pos);
+                final TileEntity entity = worldIn.getBlockEntity(pos);
                 if (entity instanceof RedstoneIOTileEntity) {
                     ((RedstoneIOTileEntity) entity).sendInputOn();
                 }

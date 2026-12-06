@@ -6,36 +6,35 @@ import java.util.List;
 import com.troblecodings.signals.core.DestroyHelper;
 import com.troblecodings.signals.core.MonitorBlockProperties;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.HorizontalFaceBlock;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItemUseContext;
+import net.minecraft.state.BooleanProperty;
+import net.minecraft.state.DirectionProperty;
+import net.minecraft.state.StateContainer.Builder;
+import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Mirror;
+import net.minecraft.util.Rotation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockRayTraceResult;
+import net.minecraft.util.math.shapes.ISelectionContext;
+import net.minecraft.util.math.shapes.VoxelShape;
+import net.minecraft.util.math.shapes.VoxelShapes;
+import net.minecraft.util.math.vector.Vector3d;
+import net.minecraft.world.IBlockReader;
+import net.minecraft.world.IWorld;
+import net.minecraft.world.World;
 
 public class Monitor extends BasicBlock {
 
     public static final List<Monitor> MONITORS = new ArrayList<>();
 
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final DirectionProperty FACING = HorizontalFaceBlock.FACING;
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
     public static final BooleanProperty UP = BooleanProperty.create("up");
@@ -59,7 +58,7 @@ public class Monitor extends BasicBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(final BlockPlaceContext ctx) {
+    public BlockState getStateForPlacement(final BlockItemUseContext ctx) {
         final Direction direction = ctx.getHorizontalDirection().getOpposite();
         BlockState state = defaultBlockState();
         switch (direction) {
@@ -82,7 +81,7 @@ public class Monitor extends BasicBlock {
 
     @Override
     public BlockState updateShape(final BlockState state, final Direction direction,
-            final BlockState otherState, final LevelAccessor world, final BlockPos pos,
+            final BlockState otherState, final IWorld world, final BlockPos pos,
             final BlockPos otherPos) {
         BlockState newState = state;
         Direction dir = newState.getValue(FACING);
@@ -116,8 +115,7 @@ public class Monitor extends BasicBlock {
         return newState;
     }
 
-    private boolean connectsTo(final LevelAccessor level, final BlockPos pos,
-            final BlockState thisState) {
+    private boolean connectsTo(final IWorld level, final BlockPos pos, final BlockState thisState) {
         BlockState otherState = level.getBlockState(pos);
         return otherState.getBlock() instanceof Monitor
                 && thisState.getValue(FACING).equals(otherState.getValue(FACING));
@@ -135,13 +133,12 @@ public class Monitor extends BasicBlock {
     }
 
     @Override
-    protected void createBlockStateDefinition(
-            final StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final Builder<Block, BlockState> builder) {
         builder.add(FACING, LEFT, RIGHT, UP, DOWN);
     }
 
     @Override
-    public void destroy(final LevelAccessor accessor, final BlockPos pos, final BlockState state) {
+    public void destroy(final IWorld accessor, final BlockPos pos, final BlockState state) {
         super.destroy(accessor, pos, state);
         DestroyHelper.checkAndDestroyOtherBlocks(accessor, pos, state,
                 block -> block instanceof Monitor);
@@ -149,8 +146,8 @@ public class Monitor extends BasicBlock {
 
     @SuppressWarnings("deprecation")
     @Override
-    public VoxelShape getShape(final BlockState state, final BlockGetter getter, final BlockPos pos,
-            final CollisionContext context) {
+    public VoxelShape getShape(final BlockState state, final IBlockReader getter,
+            final BlockPos pos, final ISelectionContext context) {
         final BlockPos downPos = pos.below();
         final BlockState downState = getter.getBlockState(downPos);
         final Block downBlock = downState.getBlock();
@@ -158,13 +155,13 @@ public class Monitor extends BasicBlock {
             return downBlock.getShape(downState, getter, downPos, context).move(0, -1, 0);
 
         final BlockPos nextPos = getLeftPos(state, pos);
-        final Vec3i relative = nextPos.subtract(pos);
+        final BlockPos relative = nextPos.subtract(pos);
         final BlockState nextState = getter.getBlockState(nextPos);
         final Block nextBlock = nextState.getBlock();
         if (!relative.equals(BlockPos.ZERO) && nextBlock instanceof Monitor)
             return nextBlock.getShape(nextState, getter, nextPos, context).move(relative.getX(),
                     relative.getY(), relative.getZ());
-        return Shapes.block();
+        return VoxelShapes.block();
     }
 
     private static BlockPos getLeftPos(final BlockState state, final BlockPos pos) {
@@ -185,17 +182,17 @@ public class Monitor extends BasicBlock {
     }
 
     @Override
-    public InteractionResult use(final BlockState state, final Level world, final BlockPos pos,
-            final Player player, final InteractionHand hand, final BlockHitResult result) {
-        final Vec3 rel = result.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
+    public ActionResultType use(final BlockState state, final World world, final BlockPos pos,
+            final PlayerEntity player, final Hand hand, final BlockRayTraceResult result) {
+        final Vector3d rel = result.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
         final Direction blockFacing = state.getValue(FACING);
         final double u = horizontalHit(blockFacing, rel.x, rel.z);
         return forwardClick(world, pos, state, result.getDirection(), player, hand, u, rel.y);
     }
 
-    protected InteractionResult forwardClick(final Level world, final BlockPos pos,
-            final BlockState state, final Direction facing, final Player player,
-            final InteractionHand hand, final double u, final double v) {
+    protected ActionResultType forwardClick(final World world, final BlockPos pos,
+            final BlockState state, final Direction facing, final PlayerEntity player,
+            final Hand hand, final double u, final double v) {
         final BlockPos downPos = pos.below();
         final BlockState downState = world.getBlockState(downPos);
         if (downState.getBlock() instanceof Monitor) {
@@ -213,10 +210,10 @@ public class Monitor extends BasicBlock {
         return onScreenClick(world, pos, state, facing, player, hand, u, v);
     }
 
-    protected InteractionResult onScreenClick(final Level world, final BlockPos pos,
-            final BlockState state, final Direction facing, final Player player,
-            final InteractionHand hand, final double u, final double v) {
-        return InteractionResult.CONSUME;
+    protected ActionResultType onScreenClick(final World world, final BlockPos pos,
+            final BlockState state, final Direction facing, final PlayerEntity player,
+            final Hand hand, final double u, final double v) {
+        return ActionResultType.CONSUME;
     }
 
     protected static double horizontalHit(final Direction facing, final double hitX,
@@ -236,8 +233,8 @@ public class Monitor extends BasicBlock {
     }
 
     @Override
-    public VoxelShape getCollisionShape(final BlockState state, final BlockGetter getter,
-            final BlockPos pos, final CollisionContext context) {
+    public VoxelShape getCollisionShape(final BlockState state, final IBlockReader getter,
+            final BlockPos pos, final ISelectionContext context) {
         return getShape(state, getter, pos, context);
     }
 

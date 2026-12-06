@@ -138,8 +138,8 @@ public class NamableGui extends GuiBase {
     }
 
     private void updateText(final String input) {
-        if (input.isEmpty() || input.equals(
-                ClientNameHandler.getClientName(new StateInfo(mc.level, container.pos))))
+        if (input.isEmpty() || input
+                .equals(ClientNameHandler.getClientName(new StateInfo(mc.level, container.pos))))
             return;
         container.sendNameToServer(input);
         labelComp.setText(input);

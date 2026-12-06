@@ -2,8 +2,8 @@ package com.troblecodings.signals.blocks;
 
 import java.util.Optional;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import org.lwjgl.opengl.GL11;
+
 import com.troblecodings.guilib.ecs.entitys.BufferWrapper;
 import com.troblecodings.guilib.ecs.entitys.DrawInfo;
 import com.troblecodings.guilib.ecs.entitys.transform.UIRotate;
@@ -16,19 +16,20 @@ import com.troblecodings.signals.guis.UISignalBoxRendering;
 import com.troblecodings.signals.init.OSItems;
 import com.troblecodings.signals.tileentitys.MonitorTileEntity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.block.BlockState;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ActionResultType;
+import net.minecraft.util.Direction;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.shapes.ISelectionContext;
+import net.minecraft.util.math.shapes.VoxelShape;
+import net.minecraft.util.math.shapes.VoxelShapes;
+import net.minecraft.world.IBlockReader;
+import net.minecraft.world.World;
 
 public class MonitorTEBlock extends Monitor {
 
@@ -40,13 +41,13 @@ public class MonitorTEBlock extends Monitor {
     }
 
     @Override
-    public VoxelShape getShape(final BlockState state, final BlockGetter getter, final BlockPos pos,
-            final CollisionContext context) {
+    public VoxelShape getShape(final BlockState state, final IBlockReader getter,
+            final BlockPos pos, final ISelectionContext context) {
         final MonitorTileEntity tile = (MonitorTileEntity) getter.getBlockEntity(pos);
         if (tile == null)
-            return Shapes.block();
+            return VoxelShapes.block();
         final Direction direction = state.getValue(FACING).getCounterClockWise();
-        return Shapes.create(Shapes.block().bounds().expandTowards(
+        return VoxelShapes.create(VoxelShapes.block().bounds().expandTowards(
                 direction.getStepX() * (tile.getMonitorSizeX() - 1), tile.getMonitorSizeY() - 1,
                 direction.getStepZ() * (tile.getMonitorSizeX() - 1)));
     }
@@ -58,7 +59,7 @@ public class MonitorTEBlock extends Monitor {
         final float renderSizeX = tile.getRenderEnd().getX() - tile.getRenderStart().getX() + 1f;
         final float renderSizeY = tile.getRenderEnd().getY() - tile.getRenderStart().getY() + 1f;
 
-        final DrawInfo drawInfo = new DrawInfo(info.stack);
+        final DrawInfo drawInfo = new DrawInfo(0, 0, info.stack, renderSizeY);
         drawInfo.push();
         drawInfo.alphaOn();
         drawInfo.depthOff();
@@ -72,7 +73,7 @@ public class MonitorTEBlock extends Monitor {
         drawInfo.depthOn();
         drawInfo.translate(-monitorSizeX + 1, 0, -0.001f);
         final BufferWrapper wrapper =
-                drawInfo.builder(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+                drawInfo.builder(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
         wrapper.quad(colorInsets, (monitorSizeX - colorInsets), colorInsets,
                 monitorSizeY - colorInsets, tile.getProfile().getBackgroundColor());
         drawInfo.end();
@@ -122,28 +123,28 @@ public class MonitorTEBlock extends Monitor {
     }
 
     @Override
-    protected InteractionResult onScreenClick(final Level world, final BlockPos pos,
-            final BlockState state, final Direction facing, final Player player,
-            final InteractionHand hand, final double u, final double v) {
+    protected ActionResultType onScreenClick(final World world, final BlockPos pos,
+            final BlockState state, final Direction facing, final PlayerEntity player,
+            final Hand hand, final double u, final double v) {
         final Item item = player.getMainHandItem().getItem();
         if (item.equals(OSItems.MANIPULATOR)) {
             OpenSignalsMain.handler.invokeGui(MonitorTEBlock.class, player, world, pos,
                     "monitorTE");
-            return InteractionResult.PASS;
+            return ActionResultType.PASS;
         } else if (item instanceof Linkingtool) {
-            return InteractionResult.CONSUME;
+            return ActionResultType.CONSUME;
         }
         final Direction blockFacing = state.getValue(FACING);
-        if (!facing.equals(blockFacing) || !hand.equals(InteractionHand.MAIN_HAND))
-            return InteractionResult.FAIL;
+        if (!facing.equals(blockFacing) || !hand.equals(Hand.MAIN_HAND))
+            return ActionResultType.FAIL;
         if (!world.isClientSide)
-            return InteractionResult.CONSUME;
-        final BlockEntity tile = world.getBlockEntity(pos);
+            return ActionResultType.CONSUME;
+        final TileEntity tile = world.getBlockEntity(pos);
         if (tile instanceof MonitorTileEntity) {
             return ((MonitorTileEntity) tile).onBlockActivated(u, v, getMonitorProperties(),
                     player);
         }
-        return InteractionResult.FAIL;
+        return ActionResultType.FAIL;
     }
 
     @Override
