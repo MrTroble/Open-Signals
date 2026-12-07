@@ -170,6 +170,10 @@ public class SignalAnimationHandler {
         map.forEach((entry, animations) -> {
             final IBakedModel model = SignalCustomModel.getModelFromLocation(
                     new ResourceLocation(OpenSignalsMain.MODID, entry.getKey()));
+            if (model == null) {
+                throw new IllegalArgumentException(
+                        "Missing model, this shouldn't be the case! Please check the log for errors!");
+            }
             final ModelTranslation translation =
                     new ModelTranslation(VectorWrapper.ZERO, QuaternionWrapper.ONE);
             translation.setModelTranslation(entry.getValue().copy());

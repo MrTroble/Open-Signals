@@ -97,8 +97,9 @@ public class FunctionParsingInfo {
             return new ValuePack(property, ext -> ext.equals(value));
         });
         if (predicate == null)
-            throw new LogicalParserException(String
-                    .format("Could not make predicate=%s with system=%S!", argument, signalName));
+            throw new LogicalParserException(
+                    String.format("Could not make predicate with property=%s with system=%S!",
+                            argument, signalName));
         return predicate;
     }
 
