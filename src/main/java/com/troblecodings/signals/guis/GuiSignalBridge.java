@@ -707,9 +707,11 @@ public class GuiSignalBridge extends GuiBase {
         blockEntity.setHeight(height);
         blockEntity.add(new UIColor(BACKGROUD_COLOR));
         if (showName) {
-            final UILabel label = new UILabel(customName.isEmpty()
-                    ? I18Wrapper.format("tile." + block.delegate.name().getPath() + ".name")
-                    : customName);
+            final UILabel label =
+                    new UILabel(customName.isEmpty()
+                            ? I18Wrapper.format("block." + OpenSignalsMain.MODID + "."
+                                    + block.delegate.name().getPath())
+                            : customName);
             label.setCenterY(false);
             label.setTextColor(blockEntity.getBasicTextColor());
             blockEntity.add(label);

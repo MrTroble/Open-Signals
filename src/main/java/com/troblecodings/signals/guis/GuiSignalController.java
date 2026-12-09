@@ -425,7 +425,7 @@ public class GuiSignalController extends GuiBase {
                                 .createButton(
                                         I18Wrapper
                                                 .format("gui.controller." + face.getName() + "."
-                                                        + state.getNameWrapper())
+                                                        + state.getNameWrapper() + ".name")
                                                 + ": "
                                                 + I18Wrapper.format("property.disabled.name"),
                                         _u -> {
@@ -434,13 +434,15 @@ public class GuiSignalController extends GuiBase {
                                             pop();
                                         }));
                 controller.allRSStates.forEach((i, _u) -> {
-                    final UIEntity button = GuiElements.createButton(I18Wrapper.format(
-                            "gui.controller." + face.getName() + "." + state.getNameWrapper())
-                            + " : " + String.valueOf(i), _u2 -> {
-                                controller.sendAndSetProfile(face, i, state);
-                                mainButton.setText(i != -1 ? String.valueOf(i) : "");
-                                pop();
-                            });
+                    final UIEntity button =
+                            GuiElements.createButton(I18Wrapper
+                                    .format("gui.controller." + face.getName() + "."
+                                            + state.getNameWrapper() + ".name")
+                                    + " : " + String.valueOf(i), _u2 -> {
+                                        controller.sendAndSetProfile(face, i, state);
+                                        mainButton.setText(i != -1 ? String.valueOf(i) : "");
+                                        pop();
+                                    });
                     list.add(button);
                 });
                 screenEntity.add(list);
