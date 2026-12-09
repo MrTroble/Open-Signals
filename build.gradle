@@ -6,12 +6,6 @@ plugins {
     id 'com.modrinth.minotaur' version '2.+'
 }
 
-apply plugin: 'net.minecraftforge.gradle'
-apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
-apply plugin: 'com.matthewprenger.cursegradle'
-apply plugin: 'com.modrinth.minotaur'
-
 group = project.mod_group
 version = project.mod_version
 
@@ -64,6 +58,17 @@ test {
 }
 
 jar {
+    archiveClassifier.set("old")
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    configurations = []
+    relocate 'com.troblecodings.linkableapi', "${project.group}.signals.shadow.linkableapi"
+    relocate 'com.troblecodings.guilib', "${project.group}.signals.shadow.guilib"
+    relocate 'com.troblecodings.core', "${project.group}.signals.shadow.core"
+    relocate 'com.troblecodings.contentpacklib', "${project.group}.signals.shadow.contentpacklib"
+
     manifest {
         attributes([
             "Specification-Title": project.mod_name,
@@ -75,6 +80,9 @@ jar {
             "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
+
+    from("changelog.md")
+    from("LICENSE")
 }
 
 reobf {
@@ -111,7 +119,7 @@ modrinth {
     uploadFile = releaseJar
 
     gameVersions = [project.minecraft_version]
-    loaders = [project.loader]
+    loaders = [project.loader.toLowerCase()]
 
     changelog = file("changelog.md").text
 }
