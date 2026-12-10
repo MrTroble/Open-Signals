@@ -115,10 +115,10 @@ public class MonitorTileEntity extends SyncableTileEntity
         ((MonitorTEBlock) block).render(info, this, rendering);
     }
 
-    public boolean onBlockActivated(final float hitX, final float hitY,
-            final MonitorBlockProperties props, final EntityPlayer playerIn) {
+    public ActionResultType onBlockActivated(final double hitX, final double hitY,
+            final MonitorBlockProperties props, final PlayerEntity playerIn) {
         if (!enableInteraction || !hasLink() || renderStart.equals(new Point(-1, -1)))
-            return false;
+            return ActionResultType.FAIL;
         final int cellsX = renderEnd.getX() - renderStart.getX() + 1;
         final int cellsY = renderEnd.getY() - renderStart.getY() + 1;
 

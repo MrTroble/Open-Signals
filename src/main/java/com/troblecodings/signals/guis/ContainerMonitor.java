@@ -53,7 +53,7 @@ public class ContainerMonitor extends ContainerBase {
             final Point end = Point.of(buf);
             tile.setRenderPoints(start, end);
         }
-        MonitorNetworkHandler.sendTileData(tile, info.world.playerEntities);
+        MonitorNetworkHandler.sendTileData(tile, info.world.players());
     }
 
     @Override
