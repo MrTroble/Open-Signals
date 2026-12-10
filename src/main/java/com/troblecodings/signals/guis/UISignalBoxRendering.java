@@ -155,10 +155,12 @@ public class UISignalBoxRendering extends UIComponent {
         render.forEach((set, rInfo) -> {
             info.push();
             info.depthOn();
+            info.alphaOn();
             info.translate(HALF_TILE, HALF_TILE, 0);
             info.rotate(0, 0, set.rotation.ordinal() * UIRotate.PERPENDICULAR_ANGLE);
             info.translate(-HALF_TILE, -HALF_TILE, set.mode.depthFunc.apply(rInfo.state));
             rInfo.component.accept(info);
+            info.alphaOff();
             info.pop();
         });
     }
@@ -222,7 +224,6 @@ public class UISignalBoxRendering extends UIComponent {
         }
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public void draw(final DrawInfo info) {
         if (settings.isShowLines()) {
@@ -254,14 +255,13 @@ public class UISignalBoxRendering extends UIComponent {
         nodeLabeling.forEach((point, label) -> renderText(info, point, Rotation.NONE, label,
                 (TILE_WIDTH - font.lineHeight) / 2 - 5, (TILE_WIDTH - font.width(label) + 4) / 2,
                 0xFFFFFFFF, 0.7f));
-        RenderSystem.color4f(1, 1, 1, 1);
+        RenderSystem.blendColor(1, 1, 1, 1);
     }
 
     private void renderText(final DrawInfo info, final Point point, final Rotation rot,
             final String str, final int restHeight, final int restWidth, final int color,
             final float scale) {
         info.push();
-        info.depthOn();
         info.translate(TILE_WIDTH * point.getX(), TILE_WIDTH * point.getY(), 10);
         if (!rot.equals(Rotation.NONE)) {
             info.translate(HALF_TILE, HALF_TILE, 0);
@@ -270,7 +270,6 @@ public class UISignalBoxRendering extends UIComponent {
         }
         info.scale(scale, scale, scale);
         font.draw(info.stack, str, restWidth, restHeight, color);
-        info.depthOff();
         info.pop();
     }
 
