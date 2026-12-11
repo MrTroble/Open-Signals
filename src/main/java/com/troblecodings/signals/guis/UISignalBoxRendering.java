@@ -1,6 +1,7 @@
 package com.troblecodings.signals.guis;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -115,8 +116,8 @@ public class UISignalBoxRendering extends UIComponent {
     }
 
     private void addNode(final SignalBoxNode node) {
-        final Map<ModeSet, ModeRenderInfo> modesets = gridRender.computeIfAbsent(node.getPoint(),
-                k -> Maps.newHashMap());
+        final Map<ModeSet, ModeRenderInfo> modesets =
+                gridRender.computeIfAbsent(node.getPoint(), k -> Maps.newHashMap());
         node.forEach(modeSet -> modesets.put(modeSet,
                 new ModeRenderInfo(modeSet.mode, node.getState(modeSet))));
         gridRender.put(node.getPoint(), modesets);
@@ -260,8 +261,8 @@ public class UISignalBoxRendering extends UIComponent {
             return;
         }
         final boolean first = lastDrawPoint == null;
-        if ((first && (event.state != EnumMouseState.CLICKED
-                || event.key != MouseEvent.LEFT_MOUSE)) || !this.gridParent.isHovered())
+        if ((first && (event.state != EnumMouseState.CLICKED || event.key != MouseEvent.LEFT_MOUSE))
+                || !this.gridParent.isHovered())
             return;
         final int tileX = toTile(event.x - parent.getLevelX());
         final int tileY = toTile(event.y - parent.getLevelY());
@@ -472,8 +473,7 @@ public class UISignalBoxRendering extends UIComponent {
         info.alphaOn();
         info.blendOn();
         info.applyColor();
-        final BufferWrapper wrapper = info.builder(GL11.GL_QUADS,
-                DefaultVertexFormats.POSITION_COLOR);
+        final BufferWrapper wrapper = info.builder(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         wrapper.quad(0, (max.getX() - min.getX() + 1) * TILE_WIDTH, 0,
                 (max.getY() - min.getY() + 1) * TILE_WIDTH, color);
         info.end();
@@ -518,8 +518,8 @@ public class UISignalBoxRendering extends UIComponent {
         final UIEntity entity = new UIEntity();
         entity.setWidth(TILE_WIDTH * TILE_COUNT);
         entity.setHeight(entity.getHeight());
-        final UISignalBoxRendering rendering = new UISignalBoxRendering(sigGrid, showLines,
-                consumer, grid);
+        final UISignalBoxRendering rendering =
+                new UISignalBoxRendering(sigGrid, showLines, consumer, grid);
         entity.add(rendering);
 
         grid.add(new UIScroll(s -> {

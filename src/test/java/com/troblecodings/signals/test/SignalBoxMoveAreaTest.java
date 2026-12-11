@@ -20,7 +20,7 @@ import com.troblecodings.signals.signalbox.entrys.IPathEntry;
 import com.troblecodings.signals.signalbox.entrys.PathEntryType;
 import com.troblecodings.signals.signalbox.entrys.PathOptionEntry;
 
-import net.minecraft.util.Rotation;
+import net.minecraft.world.level.block.Rotation;
 
 public class SignalBoxMoveAreaTest {
 

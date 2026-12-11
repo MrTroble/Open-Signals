@@ -20,7 +20,7 @@ import com.troblecodings.guilib.ecs.entitys.transform.UIIndependentTranslate;
 import com.troblecodings.guilib.ecs.entitys.transform.UIRotate;
 import com.troblecodings.signals.enums.EnumGuiMode;
 
-import net.minecraft.util.Rotation;
+import net.minecraft.world.level.block.Rotation;
 
 public class UIMenu extends UIComponentEntity {
 
