@@ -9,11 +9,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -58,7 +62,7 @@ public final class SignalStateHandler implements INetworkSync {
     }
 
     private static ExecutorService writeService = Executors.newFixedThreadPool(5);
-    private static final ExecutorService THREAD_SERVICE = Executors.newCachedThreadPool();
+    private static final ThreadPoolExecutor THREAD_SERVICE = createExecutor();
     private static final Map<SignalStateInfo, Map<SEProperty, String>> CURRENTLY_LOADED_STATES =
             new HashMap<>();
     private static final Map<World, SignalStateFileV2> ALL_LEVEL_FILES = new HashMap<>();
@@ -76,6 +80,21 @@ public final class SignalStateHandler implements INetworkSync {
 
     public static void registerToNetworkChannel(final Object object) {
         channel.register(object);
+    }
+
+    public static ThreadPoolExecutor createExecutor() {
+        final int threads = Math.max(2, Runtime.getRuntime().availableProcessors() / 2);
+        final AtomicInteger counter = new AtomicInteger();
+
+        final ThreadPoolExecutor executor = new ThreadPoolExecutor(threads, threads, 30L,
+                TimeUnit.SECONDS, new LinkedBlockingQueue<>(), r -> {
+                    final Thread t =
+                            new Thread(r, "OpenSignals-Worker-" + counter.incrementAndGet());
+                    t.setDaemon(true);
+                    return t;
+                });
+        executor.allowCoreThreadTimeOut(true);
+        return executor;
     }
 
     public static void onServerStop(final FMLServerStoppingEvent event) {
@@ -116,38 +135,45 @@ public final class SignalStateHandler implements INetworkSync {
     public static boolean isSignalLoaded(final SignalStateInfo info) {
         if (!info.isValid() || info.worldNullOrClientSide())
             return false;
-        return CURRENTLY_LOADED_STATES.containsKey(info);
+        synchronized (CURRENTLY_LOADED_STATES) {
+            return CURRENTLY_LOADED_STATES.containsKey(info);
+        }
     }
 
     public static void runTaskWhenSignalLoaded(final SignalStateInfo info,
             final SignalStateListener listener) {
         if (!info.isValid() || info.worldNullOrClientSide())
             return;
-        if (isSignalLoaded(info)) {
-            final Map<SEProperty, String> properties;
+        final Map<SEProperty, String> properties;
+        synchronized (TASKS_WHEN_LOAD) {
             synchronized (CURRENTLY_LOADED_STATES) {
                 properties = CURRENTLY_LOADED_STATES.get(info);
             }
-            listener.update(info, properties, ChangedState.UPDATED);
-        } else {
-            synchronized (TASKS_WHEN_LOAD) {
+            if (properties == null) {
                 final List<SignalStateListener> list =
                         TASKS_WHEN_LOAD.computeIfAbsent(info, _u -> new ArrayList<>());
                 if (!list.contains(listener)) {
                     list.add(listener);
                 }
+                return;
             }
         }
+        listener.update(info, properties, ChangedState.UPDATED);
     }
 
     public static void addListener(final SignalStateInfo info, final SignalStateListener listener) {
         if (!info.isValid() || info.worldNullOrClientSide())
             return;
+        if (listener == null) {
+            OpenSignalsMain.getLogger()
+                    .error("Tried to add a SignalStateListener which is null for " + info + "!");
+            return;
+        }
         synchronized (ALL_LISTENERS) {
             final List<SignalStateListener> listeners =
                     ALL_LISTENERS.computeIfAbsent(info, _u -> new ArrayList<>());
             if (!listeners.contains(listener)) {
-                listeners.add(listener);
+                listeners.add(Objects.requireNonNull(listener));
             }
         }
     }
@@ -159,12 +185,10 @@ public final class SignalStateHandler implements INetworkSync {
         final List<SignalStateListener> listeners;
         synchronized (ALL_LISTENERS) {
             listeners = ALL_LISTENERS.get(info);
-        }
-        if (listeners == null)
-            return;
-        listeners.remove(listener);
-        if (listeners.isEmpty()) {
-            synchronized (ALL_LISTENERS) {
+            if (listeners == null)
+                return;
+            listeners.remove(listener);
+            if (listeners.isEmpty()) {
                 ALL_LISTENERS.remove(info);
             }
         }
@@ -176,9 +200,9 @@ public final class SignalStateHandler implements INetworkSync {
             return;
         final List<SignalStateListener> listeners;
         synchronized (ALL_LISTENERS) {
-            listeners = ALL_LISTENERS.get(info);
+            listeners = ImmutableList.copyOf(ALL_LISTENERS.getOrDefault(info, new ArrayList<>()));
         }
-        if (listeners == null)
+        if (listeners.isEmpty())
             return;
         info.world.getMinecraftServer().addScheduledTask(() -> listeners
                 .forEach(listener -> listener.update(info, changedProperties, changedState)));
@@ -580,8 +604,11 @@ public final class SignalStateHandler implements INetworkSync {
                     tasks = TASKS_WHEN_LOAD.remove(info.info);
                 }
                 if (tasks != null) {
-                    tasks.forEach(listener -> listener.update(info.info, properties,
-                            ChangedState.ADDED_TO_CACHE));
+                    if (tasks != null) {
+                        info.info.world.getMinecraftServer().addScheduledTask(
+                                () -> tasks.forEach(listener -> listener.update(info.info,
+                                        properties, ChangedState.ADDED_TO_CACHE)));
+                    }
                 }
             });
         });
