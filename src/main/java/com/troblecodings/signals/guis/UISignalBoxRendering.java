@@ -1,6 +1,7 @@
 package com.troblecodings.signals.guis;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -262,8 +263,8 @@ public class UISignalBoxRendering extends UIComponent {
             return;
         }
         final boolean first = lastDrawPoint == null;
-        if ((first && (event.state != EnumMouseState.CLICKED
-                || event.key != MouseEvent.LEFT_MOUSE)) || !this.gridParent.isHovered())
+        if ((first && (event.state != EnumMouseState.CLICKED || event.key != MouseEvent.LEFT_MOUSE))
+                || !this.gridParent.isHovered())
             return;
         final int tileX = toTile(event.x - parent.getLevelX());
         final int tileY = toTile(event.y - parent.getLevelY());
@@ -475,8 +476,8 @@ public class UISignalBoxRendering extends UIComponent {
         info.alphaOn();
         info.blendOn();
         info.applyColor();
-        final BufferWrapper wrapper = info.builder(GL11.GL_QUADS,
-                DefaultVertexFormats.POSITION_COLOR);
+        final BufferWrapper wrapper =
+                info.builder(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
         wrapper.quad(0, (max.getX() - min.getX() + 1) * TILE_WIDTH, 0,
                 (max.getY() - min.getY() + 1) * TILE_WIDTH, color);
         info.end();
