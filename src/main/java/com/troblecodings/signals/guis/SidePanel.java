@@ -267,19 +267,18 @@ public class SidePanel {
                 new UIEntity().getBasicTextColor(), 0.8f));
         editList.add(GuiElements.createLabel("[R] = " + I18Wrapper.format("info.editor.key.r"),
                 new UIEntity().getInfoTextColor(), 0.5f));
-        editList
-                .add(GuiElements.createLabel("[LMB] = " + I18Wrapper.format("info.editor.key.lmb"),
-                        new UIEntity().getInfoTextColor(), 0.5f));
+        editList.add(GuiElements.createLabel("[LMB] = " + I18Wrapper.format("info.editor.key.lmb"),
+                new UIEntity().getInfoTextColor(), 0.5f));
 
         final UIScroll editScrolling = new UIScroll();
         final UIEntity editScrollBar = GuiElements.createScrollBar(editScrollbox, 7, editScrolling);
         editScrollbox.setConsumer(size -> {
             if (size > editList.getHeight()) {
-            editScroll.add(editScrolling);
-            editScroll.add(editScrollBar);
+                editScroll.add(editScrolling);
+                editScroll.add(editScrollBar);
             } else {
-            editScroll.remove(editScrollBar);
-            editScroll.remove(editScrolling);
+                editScroll.remove(editScrollBar);
+                editScroll.remove(editScrolling);
             }
         });
         editList.add(editScrollbox);
