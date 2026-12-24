@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -134,21 +135,21 @@ public final class SignalStateHandler implements INetworkSync {
             final SignalStateListener listener) {
         if (!info.isValid() || info.isWorldNullOrClientSide())
             return;
-        if (isSignalLoaded(info)) {
-            final Map<SEProperty, String> properties;
+        final Map<SEProperty, String> properties;
+        synchronized (TASKS_WHEN_LOAD) {
             synchronized (CURRENTLY_LOADED_STATES) {
                 properties = CURRENTLY_LOADED_STATES.get(info);
             }
-            listener.update(info, properties, ChangedState.UPDATED);
-        } else {
-            synchronized (TASKS_WHEN_LOAD) {
+            if (properties == null) {
                 final List<SignalStateListener> list =
                         TASKS_WHEN_LOAD.computeIfAbsent(info, _u -> new ArrayList<>());
                 if (!list.contains(listener)) {
                     list.add(listener);
                 }
+                return;
             }
         }
+        listener.update(info, properties, ChangedState.UPDATED);
     }
 
     public static void addListener(final SignalStateInfo info, final SignalStateListener listener) {
@@ -158,7 +159,7 @@ public final class SignalStateHandler implements INetworkSync {
             final List<SignalStateListener> listeners =
                     ALL_LISTENERS.computeIfAbsent(info, _u -> new ArrayList<>());
             if (!listeners.contains(listener)) {
-                listeners.add(listener);
+                listeners.add(Objects.requireNonNull(listener));
             }
         }
     }
@@ -170,12 +171,10 @@ public final class SignalStateHandler implements INetworkSync {
         final List<SignalStateListener> listeners;
         synchronized (ALL_LISTENERS) {
             listeners = ALL_LISTENERS.get(info);
-        }
-        if (listeners == null)
-            return;
-        listeners.remove(listener);
-        if (listeners.isEmpty()) {
-            synchronized (ALL_LISTENERS) {
+            if (listeners == null)
+                return;
+            listeners.remove(listener);
+            if (listeners.isEmpty()) {
                 ALL_LISTENERS.remove(info);
             }
         }
@@ -187,9 +186,9 @@ public final class SignalStateHandler implements INetworkSync {
             return;
         final List<SignalStateListener> listeners;
         synchronized (ALL_LISTENERS) {
-            listeners = ALL_LISTENERS.get(info);
+            listeners = ImmutableList.copyOf(ALL_LISTENERS.getOrDefault(info, new ArrayList<>()));
         }
-        if (listeners == null)
+        if (listeners.isEmpty())
             return;
         info.world.getServer().execute(() -> listeners
                 .forEach(listener -> listener.update(info, changedProperties, changedState)));
@@ -268,7 +267,7 @@ public final class SignalStateHandler implements INetworkSync {
         if (states != null)
             return states;
         if (info.world.isClientSide)
-            return new HashMap<>();
+            return ImmutableMap.of();
         return readAndSerialize(info);
     }
 
@@ -450,7 +449,7 @@ public final class SignalStateHandler implements INetworkSync {
         }
     }
 
-    public static void sendRemoved(final SignalStateInfo info, final ChangedState state) {
+    private static void sendRemoved(final SignalStateInfo info, final ChangedState state) {
         final WriteBuffer buffer = new WriteBuffer();
         buffer.putBlockPos(info.pos);
         buffer.putInt(info.signal.getID());
@@ -602,8 +601,10 @@ public final class SignalStateHandler implements INetworkSync {
                     tasks = TASKS_WHEN_LOAD.remove(info.info);
                 }
                 if (tasks != null) {
-                    tasks.forEach(listener -> listener.update(info.info, properties,
-                            ChangedState.ADDED_TO_CACHE));
+                    if (tasks != null) {
+                        info.info.world.getServer().execute(() -> tasks.forEach(listener -> listener
+                                .update(info.info, properties, ChangedState.ADDED_TO_CACHE)));
+                    }
                 }
             });
         });

@@ -114,8 +114,6 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
             if (otherGrid.get() != null) {
                 final SignalBoxPathway otherPathway =
                         otherGrid.get().getPathwayByLastPoint(blockPW.getValue());
-                if (!(otherPathway instanceof InterSignalBoxPathway))
-                    return;
                 pathwayToBlock = (InterSignalBoxPathway) otherPathway;
                 blockPW = null;
             }
@@ -131,8 +129,6 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
             if (otherGrid.get() != null) {
                 final SignalBoxPathway otherPathway =
                         otherGrid.get().getPathwayByLastPoint(resetPW.getValue());
-                if (!(otherPathway instanceof InterSignalBoxPathway))
-                    return;
                 pathwayToReset = (InterSignalBoxPathway) otherPathway;
                 resetPW = null;
             }
@@ -149,12 +145,28 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
                         SignalBoxHandler.getSignal(new StateInfo(pathwayToBlock.tile.getLevel(),
                                 pathwayToBlock.tile.getBlockPos()), otherLastSignal.pos);
                 if (nextSignal != null) {
-                    lastSignalInfo =
-                            new SignalStateInfo(tile.getLevel(), otherLastSignal.pos, nextSignal);
+                    lastSignalInfo = new SignalStateInfo(tile.getLevel(), otherLastSignal.pos,
+                            nextSignal);
                 }
             }
         }
         return super.getLastSignalInfo();
+    }
+
+    @Override
+    public void resetAllSignals() {
+        super.resetAllSignals();
+        if (pathwayToReset != null) {
+            pathwayToReset.loadTileAndExecute(tile -> {
+                final SignalBoxGrid otherGrid = tile.getSignalBoxGrid();
+                pathwayToReset = (InterSignalBoxPathway) otherGrid
+                        .getPathwayByLastPoint(pathwayToReset.getLastPoint());
+                if (pathwayToReset == null)
+                    return;
+                pathwayToReset.updatePathwaySignals();
+                pathwayToReset.updatePrevious();
+            });
+        }
     }
 
     @Override
@@ -172,11 +184,37 @@ public class InterSignalBoxPathway extends SignalBoxPathway {
     }
 
     @Override
-    public void resetPathway(final Point point) {
-        super.resetPathway(point);
+    public void compact(final Point point) {
+        super.compact(point);
+        if (pathwayToBlock != null) {
+            pathwayToBlock.loadTileAndExecute(tile -> {
+                final SignalBoxGrid otherGrid = tile.getSignalBoxGrid();
+                pathwayToBlock = (InterSignalBoxPathway) otherGrid
+                        .getPathwayByLastPoint(pathwayToBlock.getLastPoint());
+                if (pathwayToBlock == null)
+                    return;
+                pathwayToBlock.setOtherPathwayToReset(this);
+            });
+        }
+    }
+
+    @Override
+    public void resetPathway(final Point point, final boolean manuellReset) {
+        super.resetPathway(point, manuellReset);
         if (data.totalPathwayReset(point) && pathwayToReset != null) {
-            pathwayToReset.loadTileAndExecute(
-                    tile -> tile.getSignalBoxGrid().resetPathway(pathwayToReset.getFirstPoint()));
+            pathwayToReset.loadTileAndExecute(tile -> {
+                final SignalBoxGrid otherGrid = tile.getSignalBoxGrid();
+                final SignalBoxPathway pw =
+                        otherGrid.getPathwayByLastPoint(pathwayToReset.getLastPoint());
+                if (pw == null)
+                    return;
+                if (!manuellReset) {
+                    otherGrid.resetPathway(pw.getFirstPoint());
+                } else {
+                    pw.resetAllSignals();
+                    pw.updatePrevious();
+                }
+            });
         }
     }
 

@@ -1,5 +1,7 @@
 package com.troblecodings.signals.blocks;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,6 +11,7 @@ import java.util.Random;
 import java.util.function.Consumer;
 
 import com.google.common.collect.ImmutableList;
+import com.troblecodings.core.HexConverter;
 import com.troblecodings.core.QuaternionWrapper;
 import com.troblecodings.signals.OpenSignalsMain;
 import com.troblecodings.signals.SEProperty;
@@ -19,6 +22,7 @@ import com.troblecodings.signals.core.JsonEnum;
 import com.troblecodings.signals.core.RenderOverlayInfo;
 import com.troblecodings.signals.core.SignalAngel;
 import com.troblecodings.signals.core.SignalProperties;
+import com.troblecodings.signals.core.SignalTextRenderCache;
 import com.troblecodings.signals.core.StateInfo;
 import com.troblecodings.signals.core.TileEntitySupplierWrapper;
 import com.troblecodings.signals.enums.ChangeableStage;
@@ -76,6 +80,16 @@ public class Signal extends BasicBlock {
             "false", ChangeableStage.AUTOMATICSTAGE, t -> true, 0);
     public static final TileEntitySupplierWrapper SUPPLIER = SignalTileEntity::new;
 
+    private static MessageDigest digest;
+
+    static {
+        try {
+            digest = MessageDigest.getInstance("MD5");
+        } catch (final NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+    }
+
     protected final SignalProperties prop;
     private final int id;
     private List<SEProperty> signalProperties;
@@ -86,10 +100,11 @@ public class Signal extends BasicBlock {
                 .lightLevel(u -> ConfigHandler.GENERAL.lightEmission.get())
                 .isRedstoneConductor((_u1, _u2, _u3) -> false));
         this.prop = prop;
-        this.id = name.hashCode();
+        this.id = getIDFromName(name);
         if (SIGNAL_IDS.containsKey(this.id)) {
-            OpenSignalsMain.exitMinecraftWithMessage("Hash [" + this.id + "] already exists for ["
-                    + name + "]! Need to choose an other name!");
+            OpenSignalsMain.exitMinecraftWithMessage("With high propability the signal [" + name
+                    + "] is already registerd! Already existing signal: [" + SIGNAL_IDS.get(this.id)
+                    + "] Please change your signal name!");
         }
         SIGNAL_IDS.put(this.id, this);
         registerDefaultState(defaultBlockState().setValue(ANGEL, SignalAngel.ANGEL0));
@@ -98,6 +113,17 @@ public class Signal extends BasicBlock {
             final SEProperty property = signalProperties.get(i);
             signalPropertiesToInt.put(property, i);
         }
+    }
+
+    private static int getIDFromName(final String name) {
+        /*
+         * final byte[] array = digest.digest(name.getBytes()); digest.reset(); int
+         * returnID = 0; for (int i = 0; i < array.length / 4; i += 4) { returnID ^=
+         * (array[i] << 24 | array[i + 1] << 16 | array[i + 2] << 8 | array[i + 3]) +
+         * 0x9e3779b9 + (returnID << 6) + (returnID >> 2); }
+         */
+        // TODO Fix the Hashing
+        return name.hashCode();
     }
 
     public static Signal getSignalByID(final int id) {
@@ -128,7 +154,7 @@ public class Signal extends BasicBlock {
     @Override
     public VoxelShape getBlockSupportShape(final BlockState stat, final IBlockReader getter,
             final BlockPos pos) {
-        return VoxelShapes.block();
+        return VoxelShapes.empty();
     }
 
     @Override
@@ -145,14 +171,14 @@ public class Signal extends BasicBlock {
     @Override
     public VoxelShape getShape(final BlockState state, final IBlockReader source,
             final BlockPos pos, final ISelectionContext context) {
-        final TileEntity te = source.getBlockEntity(pos);
-        if (te == null || !(te instanceof SignalTileEntity))
+        final TileEntity tile = source.getBlockEntity(pos);
+        if (tile == null || !(tile instanceof SignalTileEntity))
             return VoxelShapes.block();
-        final World world = te.getLevel();
+        final World world = tile.getLevel();
         final SignalStateInfo info = new SignalStateInfo(world, pos, this);
         final Map<SEProperty, String> properties = world.isClientSide
                 ? ClientSignalStateHandler.getClientStates(new StateInfo(info.world, info.pos))
-                : ((SignalTileEntity) te).getProperties();
+                : ((SignalTileEntity) tile).getProperties();
         return VoxelShapes
                 .create(VoxelShapes.block().bounds().expandTowards(0, getHeight(properties), 0));
     }
@@ -246,7 +272,7 @@ public class Signal extends BasicBlock {
 
     @OnlyIn(Dist.CLIENT)
     public int colorMultiplier(final int tintIndex) {
-        return this.prop.colors.get(tintIndex);
+        return HexConverter.decodeARGB(this.prop.colors.get(tintIndex));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -256,63 +282,83 @@ public class Signal extends BasicBlock {
 
     @OnlyIn(Dist.CLIENT)
     public void renderOverlay(final RenderOverlayInfo info) {
-        float customRenderHeight = this.prop.customNameRenderHeight;
+
         final Map<SEProperty, String> map = ClientSignalStateHandler.getClientStates(
                 new StateInfo(info.tileEntity.getLevel(), info.tileEntity.getBlockPos()));
         final String customNameState = map.get(CUSTOMNAME);
         if (customNameState == null || customNameState.equalsIgnoreCase("FALSE"))
             return;
-        for (final PredicateProperty<Float> property : this.prop.customRenderHeights) {
-            if (property.predicate.test(map)) {
-                customRenderHeight = property.state;
+        final String name = info.tileEntity.getNameWrapper();
+        final SignalTextRenderCache cache = info.tileEntity.getTextRenderCache();
+
+        if (!cache.getLastName().equals(name)) {
+            float customRenderHeight = this.prop.customNameRenderHeight;
+            for (final PredicateProperty<Float> property : this.prop.customRenderHeights) {
+                if (property.predicate.test(map)) {
+                    customRenderHeight = property.state;
+                }
             }
+            boolean doubleSidedText = false;
+            for (final PredicateProperty<Boolean> boolProp : this.prop.doubleSidedText) {
+                if (boolProp.predicate.test(map)) {
+                    doubleSidedText = boolProp.state;
+                }
+            }
+            final String[] splitNames = name.split("\\[n\\]");
+            final float[] nameWidths = new float[splitNames.length];
+            for (int i = 0; i < splitNames.length; i++) {
+                nameWidths[i] = info.font.width(splitNames[i]);
+            }
+            final float nameWidthFull = info.font.width(name);
+            final int textColor = HexConverter.decodeARGB(this.prop.textColor);
+            final float scale = Math.min(1 / (22 * (nameWidthFull / this.prop.signWidth)), 0.1f);
+
+            cache.update(name, customRenderHeight, doubleSidedText, splitNames, nameWidths,
+                    textColor, scale);
         }
-        if (customRenderHeight == -1)
+
+        if (cache.getCustomRenderHeight() == -1)
             return;
+
         final World world = info.tileEntity.getLevel();
         final BlockPos pos = info.tileEntity.getBlockPos();
         final BlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof Signal))
             return;
-        boolean doubleSidedText = false;
-        for (final PredicateProperty<Boolean> boolProp : this.prop.doubleSidedText) {
-            if (boolProp.predicate.test(map)) {
-                doubleSidedText = boolProp.state;
-            }
-        }
 
         final SignalAngel face = state.getValue(Signal.ANGEL);
         final Quaternion angle = face.getQuaternion();
 
         info.stack.pushPose();
-        info.stack.translate(info.x + 0.5f, info.y + customRenderHeight, info.z + 0.5f);
+        info.stack.translate(info.x + 0.5f, info.y + cache.getCustomRenderHeight(), info.z + 0.5f);
         info.stack.mulPose(angle);
 
         if (!this.prop.autoscale) {
-            renderSingleOverlay(info);
+            renderSingleOverlay(info, cache);
         } else {
-            renderSingleScaleOverlay(info);
+            renderSingleScaleOverlay(info, cache);
         }
 
-        if (doubleSidedText) {
+        if (cache.getDoubleSidedText()) {
             final Quaternion quad = new Quaternion(
                     QuaternionWrapper.fromXYZ(0, (float) (-face.getRadians() + Math.PI), 0));
             info.stack.mulPose(quad);
             info.stack.mulPose(face.getQuaternion());
 
             if (!this.prop.autoscale) {
-                renderSingleOverlay(info);
+                renderSingleOverlay(info, cache);
             } else {
-                renderSingleScaleOverlay(info);
+                renderSingleScaleOverlay(info, cache);
             }
         }
         info.stack.popPose();
     }
 
     @OnlyIn(Dist.CLIENT)
-    private void renderSingleOverlay(final RenderOverlayInfo info) {
-        final String name = info.tileEntity.getNameWrapper();
-        final String[] splitNames = name.split("\\[n\\]");
+    public void renderSingleOverlay(final RenderOverlayInfo info,
+            final SignalTextRenderCache cache) {
+        final String[] splitNames = cache.getSplitNames();
+        final float[] nameWidths = cache.getNameWidth();
         final float signWidth = this.prop.signWidth;
         final float scale = this.prop.signScale;
         final float offsetX = this.prop.offsetX;
@@ -324,26 +370,24 @@ public class Signal extends BasicBlock {
         info.stack.translate(offsetX, 0, -4.2f + offsetZ);
 
         for (int j = 0; j < splitNames.length; j++) {
-            final String text = splitNames[j];
-            final float nameWidth = info.font.width(text);
-            final float center = (signWidth - nameWidth) / 2;
-            info.font.draw(info.stack, text, (int) center - 10, j * 10, this.prop.textColor);
+            final float center = (signWidth - nameWidths[j]) / 2;
+            info.font.draw(info.stack, splitNames[j], (int) center - 10, j * 10,
+                    cache.getTextColor());
         }
         info.stack.popPose();
     }
 
     @OnlyIn(Dist.CLIENT)
-    private void renderSingleScaleOverlay(final RenderOverlayInfo info) {
-        final String name = info.tileEntity.getNameWrapper();
-        final float nameWidth = info.font.width(name);
-        final float scale = Math.min(1 / (22 * (nameWidth / this.prop.signWidth)), 0.1f);
+    private void renderSingleScaleOverlay(final RenderOverlayInfo info,
+            final SignalTextRenderCache cache) {
         final float offsetX = this.prop.offsetX;
         final float offsetZ = this.prop.offsetY;
 
         info.stack.pushPose();
         info.stack.translate(offsetX * 0.015f, 0, offsetZ * 0.015f);
-        info.stack.scale(-scale, -scale, 1);
-        info.font.draw(info.stack, name, -nameWidth / 2, 0, this.prop.textColor);
+        info.stack.scale(-cache.getScale(), -cache.getScale(), 1);
+        info.font.draw(info.stack, cache.getSplitNames()[0], -cache.getNameWidth()[0] / 2, 0,
+                HexConverter.decodeARGB(this.prop.textColor));
         info.stack.popPose();
     }
 
@@ -356,20 +400,20 @@ public class Signal extends BasicBlock {
     }
 
     @Override
-    public ActionResultType use(final BlockState state, final World world, final BlockPos pos,
-            final PlayerEntity player, final Hand hand, final BlockRayTraceResult result) {
-        if (!(state.getBlock() instanceof Signal))
+    public ActionResultType use(final BlockState blockstate, final World level,
+            final BlockPos blockPos, final PlayerEntity placer, final Hand hand,
+            final BlockRayTraceResult blockHit) {
+        if (!(blockstate.getBlock() instanceof Signal))
             return ActionResultType.FAIL;
-        final SignalStateInfo stateInfo = new SignalStateInfo(world, pos, this);
-        final Map<SEProperty, String> properties = SignalStateHandler.getStates(stateInfo);
-        final boolean customname = canHaveCustomname(properties);
-        final Item item = player.getItemInHand(Hand.MAIN_HAND).getItem();
+        final SignalStateInfo stateInfo = new SignalStateInfo(level, blockPos, this);
+        final boolean customname = canHaveCustomname(SignalStateHandler.getStates(stateInfo));
+        final Item item = placer.getItemInHand(Hand.MAIN_HAND).getItem();
         if (item.equals(OSItems.MANIPULATOR) && (canBeLinked() || customname)) {
-            OpenSignalsMain.handler.invokeGui(Signal.class, player, world, pos, "signal");
+            OpenSignalsMain.handler.invokeGui(Signal.class, placer, level, blockPos, "signal");
             return ActionResultType.SUCCESS;
         }
-        if (loadRedstoneOutput(world, stateInfo)) {
-            world.blockUpdated(pos, state.getBlock());
+        if (loadRedstoneOutput(level, stateInfo)) {
+            level.blockUpdated(blockPos, this);
             return ActionResultType.SUCCESS;
         }
         return ActionResultType.PASS;

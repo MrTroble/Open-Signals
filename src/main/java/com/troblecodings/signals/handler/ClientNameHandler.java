@@ -9,8 +9,8 @@ import com.troblecodings.signals.core.StateInfo;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.network.NetworkEvent.ServerCustomPayloadEvent;
 
@@ -29,28 +29,30 @@ public class ClientNameHandler implements INetworkSync {
         final Minecraft mc = Minecraft.getInstance();
         mc.submit(() -> {
             final BlockPos pos = buffer.getBlockPos();
+            final ClientWorld world = mc.level;
+            final StateInfo info = new StateInfo(world, pos);
             final boolean removed = buffer.getBoolean();
             if (removed) {
-                setRemoved(pos);
+                setRemoved(info);
                 return;
             }
             final String name = buffer.getString();
-            final World level = mc.level;
             synchronized (CLIENT_NAMES) {
-                CLIENT_NAMES.put(new StateInfo(level, pos), name);
+                CLIENT_NAMES.put(info, name);
             }
-            final BlockState state = level.getBlockState(pos);
+            if (world == null)
+                return;
+            final BlockState state = world.getBlockState(pos);
             if (state == null)
                 return;
-            level.setBlocksDirty(pos, state, state);
-            level.setBlockAndUpdate(pos, state);
+            world.setBlocksDirty(pos, state, state);
+            world.setBlockAndUpdate(pos, state);
         });
     }
 
-    private static void setRemoved(final BlockPos pos) {
-        final Minecraft mc = Minecraft.getInstance();
+    private static void setRemoved(final StateInfo info) {
         synchronized (CLIENT_NAMES) {
-            CLIENT_NAMES.remove(new StateInfo(mc.level, pos));
+            CLIENT_NAMES.remove(info);
         }
     }
 
