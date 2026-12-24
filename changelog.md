@@ -1,7 +1,28 @@
 # Changelog
 
+## [1.18.2 - 3.9.0]
+* feat: added back button in node settings
+* feat: customizeable signalbox UI
+* feat: added delayable reset and blocking for RedstoneIO to signalbox
+* feat: monitor block
+* feat: added HexColorConverter for configs
+* feat: added signal reader block
+* feat: threated signalboxhandler
+* fix: signal system configs
+* fix: several problems
+* fix: JUnits tests
+* ref: new signal controller and signalbox UI
+* ref: better handling of missing pre signal data
+* ref/fix: better signalsystem hashing for contentpack synchronisation
+* ref: update lang keys
+* ref: new signalbox ui texture files
+* ref: update animations and animations basic speed
+* ref: intersignalbox pathway reset handling
+* perf: text render cache
+* chore: update build script
+* chore: relocate libs
 
-## [1.12.2 - 3.8.4]
+## [1.18.2 - 3.8.4]
 * update build script
 
 ## [1.18.2 - 3.8.3]

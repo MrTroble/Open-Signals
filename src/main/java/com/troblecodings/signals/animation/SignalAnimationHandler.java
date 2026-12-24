@@ -34,7 +34,7 @@ public class SignalAnimationHandler {
     private int animationsRunning = 0;
     private long lastWorldTick = -1;
 
-    public static final float BASIC_ANIMATION_SPEED = 0.001f;
+    public static final float BASIC_ANIMATION_SPEED = 0.00055f;
 
     public SignalAnimationHandler(final SignalTileEntity tile) {
         this.tile = tile;
@@ -148,6 +148,10 @@ public class SignalAnimationHandler {
         map.forEach((entry, animations) -> {
             final BakedModel model = SignalCustomModel.getModelFromLocation(
                     new ResourceLocation(OpenSignalsMain.MODID, entry.getKey()));
+            if (model == null) {
+                throw new IllegalArgumentException(
+                        "Missing model, this shouldn't be the case! Please check the log for errors!");
+            }
             final ModelTranslation translation =
                     new ModelTranslation(VectorWrapper.ZERO, Quaternion.ONE);
             translation.setModelTranslation(entry.getValue().copy());
